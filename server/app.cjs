@@ -5,6 +5,7 @@ const scrypt=promisify(crypto.scrypt),ROOT=path.resolve(__dirname,'..'),SESSION_
 const TYPES={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp4':'video/mp4'};
 const STATIC=new Set(['index.html','train-engine.js','train.js','train.css','welcome.html','welcome.css','welcome.js','forge.css','genesis.css','genesis.js','genesis-engine.js','account.js','anatomy.js','ux-engine.js','calisthenics-engine.js','calisthenics.js','calisthenics.css','family-engine.js','family.js','cockpit.js','sw.js','manifest.webmanifest','icon.svg','territory-depin.html','legacy/ux-overhaul/index.html']);
 const cali=require('../calisthenics-engine.js');for(const e of cali.exercises)for(const f of cali.videos(e.id))STATIC.add(f);
+for(const f of fs.readdirSync(ROOT))if(f.endsWith('.mp4'))STATIC.add(f);
 const TIERS=new Set(['free','pro','elite','athlete','trainer','gym']);
 const EVENTS=new Set(['landing_view','membership_click','assessment_start','assessment_complete','first_workout_start','plan_interest','account_created']);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
