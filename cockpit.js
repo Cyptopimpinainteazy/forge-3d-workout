@@ -16,7 +16,7 @@
   for(const v of ['Front','Back'])q('view'+v).addEventListener('click',()=>{window.forgeAnatomy?.setView(v.toLowerCase());for(const w of ['Front','Back'])q('view'+w).setAttribute('aria-pressed',String(w===v));});
   q('zoomIn').onclick=()=>window.forgeAnatomy?.zoom(.12);
   q('zoomOut').onclick=()=>window.forgeAnatomy?.zoom(-.12);
-  const valid=new Set(['today','training','recovery','progress','arena','plan','gyms','log','calisthenics','genesis','timed','account','train']);
+  const valid=new Set(['today','training','recovery','progress','arena','plan','gyms','log','calisthenics','genesis','timed','account','train','coach']);
   let current='today';
   function navigate(view,opts={}){
     if(!valid.has(view))view='today';
@@ -24,7 +24,7 @@
     if(view==='today'||view==='recovery')move(q('anatomyCard'),view==='today'?'commandAnatomy':'recoveryAnatomy');
     current=view;
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+view));
-    const primary=['plan','gyms','calisthenics','timed','train'].includes(view)?'training':view==='log'?'progress':['genesis','account'].includes(view)?'today':view;
+    const primary=['plan','gyms','calisthenics','timed','train'].includes(view)?'training':view==='log'?'progress':['genesis','account','coach'].includes(view)?'today':view;
     for(const button of q('nav').querySelectorAll('button')){const on=button.dataset.v===primary;button.classList.toggle('on',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
     if(view==='today'||view==='recovery'||view==='arena'||view==='training')renderToday();
     if(view==='calisthenics')window.forgeCaliRender?.();
@@ -32,6 +32,7 @@
     if(view==='genesis')window.forgeGenesisRender?.();
     if(view==='timed')window.forgeTimedRender?.();
     if(view==='train')window.forgeTrainRender?.();
+    if(view==='coach')window.forgeCoachRender?.();
     if(view==='account')window.forgeAccountRender?.();
     if(view==='plan')renderPlan();
     if(view==='progress')renderProgress();

@@ -224,7 +224,7 @@ const validRoutine=r=>r&&text(r.name)&&Array.isArray(r.items)&&r.items.length>0&
 const defaults=()=>({version:1,routines:[],schedule:[],active:null,favorites:[]});
 function validData(data){
  const dt=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));
- return data&&data.version===1&&Array.isArray(data.routines)&&data.routines.length<=100&&data.routines.every(r=>r&&text(r.id)&&validRoutine(r))&&new Set(data.routines.map(r=>r.id)).size===data.routines.length&&Array.isArray(data.schedule)&&data.schedule.length<=365&&data.schedule.every(r=>r&&text(r.id)&&dt(r.date)&&validRoutine(r))&&new Set(data.schedule.map(r=>r.id)).size===data.schedule.length&&Array.isArray(data.favorites)&&data.favorites.every(id=>!!byId(id))&&(data.active===null||validActive(data.active));
+ return data&&data.version===1&&Array.isArray(data.routines)&&data.routines.length<=100&&data.routines.every(r=>r&&text(r.id)&&validRoutine(r))&&new Set(data.routines.map(r=>r.id)).size===data.routines.length&&Array.isArray(data.schedule)&&data.schedule.length<=365&&data.schedule.every(r=>r&&text(r.id)&&dt(r.date)&&validRoutine(r)&&(r.coachFocus===undefined||['push','pull','legs','core','full','interval','mobility'].includes(r.coachFocus)))&&new Set(data.schedule.map(r=>r.id)).size===data.schedule.length&&Array.isArray(data.favorites)&&data.favorites.every(id=>!!byId(id))&&(data.active===null||validActive(data.active));
 }
 function validActive(a){
  if(!a||!text(a.id)||!validRoutine(a)||!Number.isFinite(a.startedAt)||a.startedAt<=0||!Array.isArray(a.records)||a.records.length>120)return false;

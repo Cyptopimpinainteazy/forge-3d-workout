@@ -51,6 +51,7 @@ function commit(next,rec=null){
 }
 function prefs(){return {...opts,inj:S.profile.inj||[],exclude:S.profile.exclude||[],favorites:profile().favorites,readiness:Object.fromEntries(MIDS.map(m=>[m,readiness(m)]))};}
 function eligible(e){return E.allowed(e,prefs());}
+function guidedProgress(a,n,e){if(a.name.startsWith('COACH · '))return {action:'hold',target:n.target,reason:'COACH adapted this target before launch. If readiness changes, stop and review a new session.'};return T.progress(n,S.sessions,{readiness:trainedWithin(e.m,7)?readiness(e.m):null,low:recoveryCheck(readRecovery()).status==='low'});}
 function blockedItems(r){return r.items.filter(s=>!eligible(by(s.id))).map(s=>by(s.id).name);}
 const checkpointKey='forge.guided.timer.v1';
 function clearOldTimer(){try{sessionStorage.removeItem(checkpointKey);}catch{}}
@@ -109,7 +110,7 @@ function guided(a){
  const n=E.nextSet(a),all=a.items.reduce((v,s)=>v+s.sets,0),done=a.records.length,skipped=(a.skipped||[]).length;
  const header='<div class="panel-head"><div><p class="sec">FORGE TRAIN · WORKOUT PLAYER</p><h2>'+html(a.name)+'</h2></div><span class="model-tag">'+done+'/'+all+' logged'+(skipped?' · '+skipped+' skipped':'')+'</span></div><progress max="'+all+'" value="'+(done+skipped)+'" style="width:100%;accent-color:#ff7733" aria-label="Processed guided sets"></progress>';
  if(!n)return '<article class="card cali-guided">'+header+'<p>'+(skipped?'Sequence finished. Only logged sets count toward history and recovery.':'All sets logged. Save to add this workout to your recovery, history and XP.')+'</p>'+button('finish','Finish & save','','pri wide')+button('discard','Discard guided session')+'</article>';
- const e=by(n.id),phase=timer.phase,remaining=timerRemaining(),isClock=['prep','hold','rest'].includes(phase),suggest=T.progress(n,S.sessions,{readiness:trainedWithin(e.m,7)?readiness(e.m):null,low:recoveryCheck(readRecovery()).status==='low'});
+ const e=by(n.id),phase=timer.phase,remaining=timerRemaining(),isClock=['prep','hold','rest'].includes(phase),suggest=guidedProgress(a,n,e);
  const upcoming=a.items.slice(n.index+1,n.index+4).map(s=>'<li>'+html(by(s.id).name)+' · '+s.target+' '+modeLabel(by(s.id))+'</li>').join('');
  const muscles=[e.m,...e.sec].map(m=>html(MUSCLES[m]?.n||m)).join(' · ');
  return '<article class="card cali-guided">'+header+'<div class="cali-grid"><div class="cali-timer'+(E.videos(e.id).length?' cali-stage':'')+'">'+stageVideo(e)+'<span class="cali-guide-mode" id="caliPhase">'+html(phase==='prep'?'Get ready':phase==='hold'?(e.mode==='timed'?'Work interval':'Hold'):phase==='rest'?'Recover':phase==='reps'?'Perform reps':phase==='done'?'Interval complete':'Ready')+(timer.paused?' · Paused':'')+'</span><h2>'+html(e.name)+'</h2><p class="mute">Movement '+(n.index+1)+' of '+a.items.length+' · Set '+(n.set+1)+' of '+n.sets+' · '+n.target+' '+modeLabel(e)+'</p><div id="caliClock" class="cali-clock" role="timer" aria-label="Guided timer">'+(isClock?String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'):phase==='reps'?'REPS':phase==='done'?'00:00':'GO')+'</div><div class="cali-actions" style="justify-content:center">'+(phase==='ready'||phase==='done'?button('prepare',phase==='done'?'Repeat timer':'Start set','','pri'):phase==='rest'?button('skipRest','Skip rest','','pri')+button('extendRest','+30 sec'):phase==='prep'?button('skipPrep','Ready now','','pri'):'')+(isClock?button('pauseTimer',timer.paused?'Resume':'Pause'):'')+'</div><p class="small mute">Timer progress is saved on this device. No exercise is credited until you log it.</p><div class="train-upnext"><b>Up next</b>'+(upcoming?'<ol>'+upcoming+'</ol>':'<p class="mute small">Final movement</p>')+'</div></div><div class="cali-editor"><h3>Set details</h3>'+demo(e)+'<p>'+html(e.cue)+'</p><p class="mute small">Use stable equipment, a comfortable range and stop if you experience pain, dizziness or loss of control. The timer does not assess form.</p><p class="train-muscles"><b>Muscles:</b> '+muscles+' · '+(trainedWithin(e.m,7)?Math.round(readiness(e.m)*100)+'% estimated readiness':'No recent workload data')+'</p>'+button('muscles','Inspect 3D muscle recovery')+'<p class="train-progression"><b>Progression:</b> '+html(suggest.reason)+(suggest.target!==n.target?' Suggested '+suggest.target+' '+modeLabel(e)+'.':'')+'</p>'+(suggest.target!==n.target&&phase==='ready'&&n.set===0?button('applyProgress','Apply suggested target'):'')+'<label class="cali-field">Actual '+modeLabel(e)+' completed<input id="caliActual" type="number" min="1" max="'+(e.mode!=='reps'?180:60)+'" step="1" value="'+(e.mode==='reps'?n.target:'')+'" placeholder="Enter actual '+modeLabel(e)+'"></label><label class="cali-field">Effort<select id="caliEffort"><option value="ideal">Controlled / moderate</option><option value="easy">Easy</option><option value="hard">Hard</option></select></label><button type="button" class="pri" data-cali="logSet" '+(['prep','rest'].includes(phase)?'disabled':'')+'>Log completed set</button> '+button('skipSet','Skip set')+'</div></div><div class="cali-actions">'+button('finish','Finish & save logged sets')+button('discard','Discard guided session')+'</div></article>';
@@ -167,7 +168,7 @@ root.addEventListener('click',ev=>{
  else if(act==='start')start(draft);
  else if(act==='startSaved'){const r=p.routines.find(r=>r.id===id);if(r)start(r);}
  else if(act==='schedule')schedule();
- else if(act==='startScheduled'){const r=p.schedule.find(r=>r.id===id);if(r)start(r,id);}
+ else if(act==='startScheduled'){const r=p.schedule.find(r=>r.id===id);if(r){if(r.coachFocus){if(typeof window.forgeCoachScheduled==='function')window.forgeCoachScheduled(r);else say('Open COACH to recalculate this session.');}else start(r,id);}}
  else if(act==='removeSchedule'){const next=clone(p);next.schedule=next.schedule.filter(r=>r.id!==id);if(commit(next)){say('Scheduled routine removed.');render();}}
  else if(act==='day'){selectedDate=b.dataset.date;render();}
  else if(act==='month'){month=new Date(month.getFullYear(),month.getMonth()+Number(dir),1);render();}
@@ -179,7 +180,7 @@ root.addEventListener('click',ev=>{
  else if(act==='skipRest'){if(writeClock(T.clock(a)))render();}
  else if(act==='extendRest'){if(writeClock(T.extend(timer)))render();}
  else if(act==='pauseTimer'){const value=root.querySelector('#caliActual')?.value,effort=root.querySelector('#caliEffort')?.value;if(writeClock(T.toggle(timer))){render();if(value!==undefined&&root.querySelector('#caliActual'))root.querySelector('#caliActual').value=value;if(effort&&root.querySelector('#caliEffort'))root.querySelector('#caliEffort').value=effort;}}
- else if(act==='applyProgress'){const n=E.nextSet(a);if(!n||n.set!==0||timer.phase!=='ready')return;const e=by(n.id),suggest=T.progress(n,S.sessions,{readiness:trainedWithin(e.m,7)?readiness(e.m):null,low:recoveryCheck(readRecovery()).status==='low'});if(suggest.target===n.target||!confirm('Change the target of this movement to '+suggest.target+' '+modeLabel(e)+'?'))return;const next=clone(p);next.active.items[n.index].target=suggest.target;if(commit(next)){say('Target updated for this movement.');render();}}
+ else if(act==='applyProgress'){const n=E.nextSet(a);if(!n||n.set!==0||timer.phase!=='ready')return;const e=by(n.id),suggest=guidedProgress(a,n,e);if(suggest.target===n.target||!confirm('Change the target of this movement to '+suggest.target+' '+modeLabel(e)+'?'))return;const next=clone(p);next.active.items[n.index].target=suggest.target;if(commit(next)){say('Target updated for this movement.');render();}}
  else if(act==='muscles'){const n=E.nextSet(a);if(n){window.forgeNavigate('recovery');window.forgeAnatomy?.select(by(n.id).m);document.getElementById('anatomyCard')?.scrollIntoView({block:'start'});}}
  else if(act==='skipSet'){
   const n=E.nextSet(a);if(!n||!confirm('Skip this set without earning training credit?'))return;
@@ -216,7 +217,7 @@ window.forgeOpenGuided=(r,config={})=>{
  if(Number.isInteger(config.level)&&config.level>=0&&config.level<=2)opts.level=config.level;
  if(Array.isArray(config.equipment))opts.equipment=[...new Set(['floor',...config.equipment.filter(k=>Object.hasOwn(E.equip,k))])];
  window.forgeNavigate('calisthenics');openDraft(r,r.id||null);
- if(config.start&&!active()&&!S.active)return start(r);else if(config.start)say('A workout is already active. Finish or discard it first.');return false;
+ if(config.start&&!active()&&!S.active)return start(r,config.scheduleId||null);else if(config.start)say('A workout is already active. Finish or discard it first.');return false;
 };
 
 if(E.validActive(active()))restoreTimer(active());if(location.hash==='#calisthenics')render();
