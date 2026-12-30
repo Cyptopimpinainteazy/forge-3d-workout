@@ -6,7 +6,7 @@ const step=(name,sets=1,target,rest=30)=>{const e=E.exercises.find(x=>x.name===n
 const active={id:'test-session-001',name:'Timed test',startedAt:stamp-10000,items:[step('Easy marching'),step('Controlled step jacks'),step('Calf stretch')],records:[]};
 const record=(index,set,value)=>({index,set,value,effort:'ideal',ts:stamp-5000});
 test('52 original entries have unique IDs and 12 valid editable routines',()=>{
- assert.equal(E.exercises.length,52);assert.equal(new Set(E.exercises.map(e=>e.id)).size,52);assert.equal(E.programs.length,12);
+ assert.equal(E.exercises.length,80);assert.equal(new Set(E.exercises.map(e=>e.id)).size,80);assert.equal(E.programs.length,34);
  assert.ok(E.programs.every(E.validRoutine));
 });
 test('generator respects equipment, difficulty, injuries, exclusions, and time budget',()=>{
