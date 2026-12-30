@@ -179,7 +179,21 @@ const media={
  'cali-standing-alternating-knee-lift':['highknees.mp4','woman-highknees.mp4','woman-highknees-v2.mp4'],
  'cali-reverse-lunge':['lunges.mp4','couple-lunges.mp4'],
  'cali-jump-squat':['jumpsquat.mp4','woman-jumpsquat.mp4','woman-jumpsquat-v2.mp4'],
- 'cali-burpee':['burpee.mp4','man-burpee.mp4']
+ 'cali-burpee':['burpee.mp4','man-burpee.mp4'],
+ 'cali-wall-push-up':['wall-pushup.mp4'],
+ 'cali-knee-push-up':['knee-pushup.mp4'],
+ 'cali-incline-push-up':['incline-pushup.mp4'],
+ 'cali-decline-push-up':['decline-pushup.mp4'],
+ 'cali-close-grip-push-up':['close-grip-pushup.mp4'],
+ 'cali-pike-push-up':['pike-pushup.mp4'],
+ 'cali-ring-push-up':['ring-pushup.mp4'],
+ 'cali-diamond-push-up':['diamond-pushup.mp4'],
+ 'cali-archer-push-up':['archer-pushup.mp4'],
+ 'cali-hindu-push-up':['hindu-pushup.mp4'],
+ 'cali-bench-dip':['bench-dip.mp4'],
+ 'cali-assisted-dip':['assisted-dip.mp4'],
+ 'cali-parallel-bar-dip':['parallel-bar-dip.mp4'],
+ 'cali-parallel-bar-support':['parallel-bar-support.mp4']
 };
 const videos=id=>(media[id]||[]).slice();
 return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};

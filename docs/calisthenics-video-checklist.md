@@ -2,25 +2,25 @@
 
 Tick an exercise once its clip is filmed and linked in calisthenics-engine.js (the `media` table).
 
-Done: 9 of 80.
+Done: 23 of 80.
 
-## Push (1/15)
+## Push (15/15)
 
-- [ ] Wall push-up
-- [ ] Knee push-up
+- [x] Wall push-up — wall-pushup.mp4
+- [x] Knee push-up — knee-pushup.mp4
 - [x] Push-up — pushup.mp4, man-pushup.mp4, man-pushup-v2.mp4
-- [ ] Close-grip push-up
-- [ ] Pike push-up
-- [ ] Ring push-up
-- [ ] Parallel bar support
-- [ ] Assisted dip
-- [ ] Parallel bar dip
-- [ ] Incline push-up
-- [ ] Decline push-up
-- [ ] Diamond push-up
-- [ ] Archer push-up
-- [ ] Hindu push-up
-- [ ] Bench dip
+- [x] Close-grip push-up — close-grip-pushup.mp4
+- [x] Pike push-up — pike-pushup.mp4
+- [x] Ring push-up — ring-pushup.mp4
+- [x] Parallel bar support — parallel-bar-support.mp4
+- [x] Assisted dip — assisted-dip.mp4
+- [x] Parallel bar dip — parallel-bar-dip.mp4
+- [x] Incline push-up — incline-pushup.mp4
+- [x] Decline push-up — decline-pushup.mp4
+- [x] Diamond push-up — diamond-pushup.mp4
+- [x] Archer push-up — archer-pushup.mp4
+- [x] Hindu push-up — hindu-pushup.mp4
+- [x] Bench dip — bench-dip.mp4
 
 ## Pull (0/11)
 
