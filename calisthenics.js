@@ -42,8 +42,13 @@ const active=()=>profile()?.active;
 function say(s){message=s;const e=root.querySelector('#caliStatus');if(e)e.textContent=s;}
 function commit(next,rec=null){
  if(!E.validData(next))return say('Unable to save: invalid routine or session.'),false;
- if(DB)return say('Calisthenics Lab currently supports on-device storage only.'),false;
  const prior=S.profile.calisthenics,priorSessions=S.sessions;
+ if(DB){
+  S.profile.calisthenics=next;if(rec){if(S.sessions.some(s=>s.id===rec.id)){S.profile.calisthenics=prior;return say('Session already logged.'),false;}S.sessions=[rec,...S.sessions];}
+  const revert=()=>{if(prior===undefined)delete S.profile.calisthenics;else S.profile.calisthenics=prior;S.sessions=priorSessions;};
+  Promise.resolve(window.forgeCloudSave?.(rec)).then(ok=>{if(!ok){revert();say('Save failed. Your previous records are unchanged.');render();}});
+  if(rec)renderAll();else{refreshDone();window.forgeRefresh?.();}return true;
+ }
  if(!localStateMatches()){timerSaveBlocked=true;return say('Device data changed in another tab. Reload before continuing.'),false;}
  S.profile.calisthenics=next;if(rec){if(S.sessions.some(s=>s.id===rec.id)){S.profile.calisthenics=prior;return say('Session already logged.'),false;}S.sessions=[rec,...S.sessions];}
  if(!persistLocal()){if(prior===undefined)delete S.profile.calisthenics;else S.profile.calisthenics=prior;S.sessions=priorSessions;say('Storage failed. Your previous records are unchanged.');return false;}
@@ -90,7 +95,7 @@ function builder(p){
  '<article class="card cali-editor"><div class="panel-head"><h2>Custom routine</h2><span class="model-tag" id="caliEstimate">~'+E.minutes(draft.items)+' min</span></div><label class="cali-field">Routine name<input id="caliName" maxlength="100" value="'+html(draft.name)+'"></label><div class="cali-list">'+(list||'<p class="mute">Generate a workout or add exercises.</p>')+'</div><div class="cali-actions">'+button('start','Start guided workout','','pri')+button('save',editId?'Update saved routine':'Save routine')+button('clear','Clear')+'</div><div class="cali-fields"><label>Schedule date<input id="caliScheduleDate" type="date" value="'+selectedDate+'"></label></div>'+button('schedule','Add to calendar')+'</article></div>'+
  '<article class="card"><h2>My saved routines</h2><div class="cali-list">'+(p.routines.length?p.routines.map(r=>routineCard(r,addBtn('edit','Edit','id',r.id,'pri')+addBtn('startSaved','Start','id',r.id)+addBtn('deleteSaved','Delete','id',r.id))).join(''):'<p class="mute">Save a routine to reuse it anytime.</p>')+'</div></article>';
 }
-function library(p){return '<article class="card"><div class="panel-head"><h2>FORGE bodyweight programs</h2><span class="model-tag">'+E.programs.length+' sessions</span></div><p class="mute">Original sessions for progressive practice. Load a session into the editor to adapt it to your experience and equipment.</p><div class="cali-grid">'+E.programs.map((r,i)=>routineCard(r,addBtn('loadProgram','Customize','index',i,'pri')+'<span class="small mute" style="align-self:center">'+E.levels[r.level]+'</span>')).join('')+'</div></article>';}
+function library(p){return '<article class="card"><div class="panel-head"><h2>FORGE bodyweight programs</h2><span class="model-tag">'+E.programs.length+' sessions</span></div><p class="mute">Original sessions for progressive practice. Load a session into the editor to adapt it to your experience and equipment.</p><div class="cali-grid">'+E.programs.map((r,i)=>routineCard(r,addBtn('loadProgram','Customize','index',i,'pri')+addBtn('programToCalendar','Add to calendar','index',i,'')+'<span class="small mute" style="align-self:center">'+E.levels[r.level]+'</span>')).join('')+'</div></article>';}
 function calendar(p,stats){
  const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1),len=new Date(y,m+1,0).getDate(),offset=(first.getDay()+6)%7;
  const entries=p.schedule.filter(r=>r.date===selectedDate);
@@ -164,6 +169,7 @@ root.addEventListener('click',ev=>{
  else if(act==='save')saveDraft();
  else if(act==='edit'){const r=p.routines.find(r=>r.id===id);if(r)openDraft(r,id);}
  else if(act==='deleteSaved'){if(!confirm('Delete this saved routine? Scheduled copies and history remain.'))return;const next=clone(p);next.routines=next.routines.filter(r=>r.id!==id);if(commit(next)){if(editId===id)editId=null;say('Routine deleted.');render();}}
+ else if(act==='programToCalendar'){const r=E.programs[Number(index)];if(r){planner.preview=[{id:'prog-'+Date.now(),date:planner.start||nextMonday(),name:r.name,items:clone(r.items)}];tab='calendar';say('Preview ready. Confirm to add "'+r.name+'" on '+planner.preview[0].date+'. Change the start date to pick another day.');render();}}
  else if(act==='loadProgram'){const r=E.programs[Number(index)];if(r){openDraft(r);say('Customize or adjust your experience and available equipment before starting.');}}
  else if(act==='start')start(draft);
  else if(act==='startSaved'){const r=p.routines.find(r=>r.id===id);if(r)start(r);}

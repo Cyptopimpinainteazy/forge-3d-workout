@@ -222,7 +222,13 @@ const programs=[
  routine('Conditioning intervals B',2,'Harder floor intervals for conditioning.',[['Bear crawl',4,25,30],['Plank jacks',3,25,30],['Skater jump',3,25,45]]),
  routine('Daily mobility 10',0,'A short daily session for hips, back and shoulders.',[['Cat-cow',1,25,15],['Thoracic rotation',1,25,15],['Half-kneeling hip stretch',1,25,15],['Seated hamstring stretch',1,25,15],['Doorway pec stretch',1,25,15]]),
  routine('Beginner full-body A',0,'Gentle full-body strength for a first month.',[['Wall push-up',2,10,60],['Glute bridge',2,12,60],['Dead bug',2,8,45],['Bodyweight squat',2,10,60]]),
- routine('Beginner full-body B',0,'Second beginner session with knee push-ups and step-ups.',[['Knee push-up',2,8,60],['Step-up',2,10,60],['Prone Y raise',2,10,45],['Side plank',2,15,45]])
+ routine('Beginner full-body B',0,'Second beginner session with knee push-ups and step-ups.',[['Knee push-up',2,8,60],['Step-up',2,10,60],['Prone Y raise',2,10,45],['Side plank',2,15,45]]),
+ routine('Ten-minute express',0,'A quick full-body session for a short window.',[['Wall push-up',2,10,45],['Bodyweight squat',2,10,45],['Dead bug',2,8,30],['Glute bridge',2,12,30],['Jumping jacks',1,30,30]]),
+ routine('Twenty-minute full body',0,'Three rounds of basics with short rests.',[['Knee push-up',3,8,60],['Bodyweight squat',3,10,60],['Glute bridge',3,12,45],['Dead bug',3,8,45],['Forearm plank',3,20,45]]),
+ routine('Thirty-minute full body',1,'Push, pull, legs and core in one session.',[['Push-up',3,8,60],['Split squat',3,8,60],['Inverted row',3,8,60],['Glute bridge',3,12,45],['Forearm plank',3,30,45],['Burpee',4,30,30],['Bodyweight squat',3,12,60]]),
+ routine('Forty-minute strength',1,'Higher volume strength work with a conditioning finish.',[['Push-up',4,8,60],['Inverted row',4,8,60],['Split squat',4,8,60],['Glute bridge',3,12,45],['Forearm plank',3,30,45],['Burpee',4,30,30],['Bodyweight squat',4,12,60],['Side plank',2,20,30],['Dead bug',3,8,45]]),
+ routine('Fifty-minute advanced',2,'Heavy pulling and pushing with core and conditioning.',[['Pull-up',4,5,90],['Pike push-up',4,6,60],['Diamond push-up',4,6,60],['Split squat',3,10,60],['Nordic hamstring curl',3,5,90],['Hanging leg raise',3,5,90],['Hollow body hold',3,20,45],['Ab wheel rollout',3,6,60],['Burpee',4,30,30],['Jump squat',4,25,45]]),
+ routine('Sixty-minute complete',2,'The full advanced session for a long training block.',[['Pull-up',5,5,90],['Pike push-up',5,6,60],['Diamond push-up',4,6,60],['Split squat',4,10,60],['Nordic hamstring curl',4,5,90],['Hanging leg raise',3,5,90],['Hollow body hold',4,20,45],['Ab wheel rollout',4,6,60],['Burpee',5,30,30],['Jump squat',4,25,45],['Side plank',2,20,30]])
 ];
 const skills=[
  {name:'Push-up',ids:['Wall push-up','Knee push-up','Push-up','Close-grip push-up'],goals:[12,10,12,8]},

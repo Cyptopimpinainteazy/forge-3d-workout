@@ -593,6 +593,7 @@ async function saveDoc(name,obj){
   try{ await DB.doc(BASE+'/'+name).set(JSON.parse(JSON.stringify(obj))); setStatus('Saved'); }
   catch(e){ setStatus('Save failed'); }
 }
+window.forgeCloudSave=async(rec)=>{if(!DB||!LOADED)return false;try{if(rec)await DB.doc(BASE+'/s-'+rec.id).set(JSON.parse(JSON.stringify(rec)));await DB.doc(BASE+'/profile').set(JSON.parse(JSON.stringify(S.profile)));return true;}catch(e){return false;}};
 let actTimer=null;
 function saveActive(){ if(!DB){persistLocal();return;} clearTimeout(actTimer); actTimer=setTimeout(()=>{ if(S.active) saveDoc('active',S.active); },700); }
 async function deleteActive(){ if(!DB){persistLocal();return;} if(!LOADED) return; try{ await DB.doc(BASE+'/active').delete(); }catch(e){} }
