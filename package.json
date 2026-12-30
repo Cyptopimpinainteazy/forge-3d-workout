@@ -5,7 +5,9 @@
   "scripts": {
     "test": "node --test tests/regression.cjs",
     "test:browser": "node tests/browser.cjs",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "test:athlete": "node --test tests/athlete.cjs",
+    "test:athlete:browser": "node tests/athlete-browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
