@@ -1,4 +1,4 @@
-# FORGE 4.1 — Genesis · Project Superhuman X3
+# FORGE TRAIN v4.1 — Genesis + TRAIN · Project Superhuman X3
 
 A local-first, responsive human performance application, redesigned directly from the supplied FORGE 3.2 archive.
 
@@ -6,6 +6,8 @@ A local-first, responsive human performance application, redesigned directly fro
 1. Extract the complete archive into a folder.
 2. Run `npm run serve` (Node 22.13+; no runtime packages required) for the local optional account/backup service, or `npm run serve:static` for a local-only static application.
 3. Open `http://127.0.0.1:8080/welcome.html` for the marketing experience or `http://127.0.0.1:8080/index.html` for the app. No build step is required. On a phone, use an HTTPS-hosted copy for camera access and installability.
+
+Open `http://127.0.0.1:8080/index.html#train` for the TRAIN workout builder. See [TRAIN-RELEASE.md](TRAIN-RELEASE.md) for the player, limitations, and verification.
 
 See [GENESIS-RELEASE.md](GENESIS-RELEASE.md) for the 4.1 onboarding, timed workout builder, optional encrypted account vault, pricing concepts, actual verification and production gates.
 
@@ -48,10 +50,11 @@ Demo MP4s are not present in the upstream branches; supply your own authorized f
 
 
 ## Unified release
-- 52 original calisthenics and mobility exercise entries, 12 editable routines, configurable generation, saved routines, calendar, guided timed/reps/rest sessions, warm-up and stretching, skills and XP.
+- 104 original calisthenics and mobility exercise entries, 41 editable routines, configurable generation, saved routines, calendar, guided timed/reps/rest sessions, warm-up and stretching, skills and XP.
 - Family groups, local invitations and scorecard exchange, weekly/lifetime rankings, achievement badges. Imported scores are unverified; this is not a synchronized online social network.
 - Integrated UX improvements: training weight display in kg/lb (canonical stored kg), next-day chooser, exercise aliases and custom split aliases, set decrement, session summaries, expanded history and confirmed local history deletion. Equipment, measurements and CSV remain explicitly in kg.
 - Old UX application and original jsdom tests are preserved under `legacy/ux-overhaul/` and `tests/e2e.test.js`. The old app retains its distinct storage keys; changes there do not live-sync to the new app. On first run, if the canonical storage key is absent, the new app imports legacy profile, plan, session and active-session data and converts legacy pounds to kg without deleting old records. A legacy plain backup can be explicitly restored with the existing validation/rollback mechanism.
 - Existing 3.2 backup schema and encryption retained. Back up before switching origins or restoring data.
-- `npm test` runs 48 tests including core, athlete, calisthenics/family, legacy migration, Genesis and real HTTP account checks. `npm run test:athlete:browser` runs hybrid acceptance; `npm --prefix tests install && npm run test:legacy` runs the archived UX suite.
-- The complete runnable archive is `FORGE-4.1.zip`; the historical 4.0 archive is preserved in the repository.
+- `npm test` runs 59 tests including core, athlete, calisthenics/family, legacy migration, Genesis and real HTTP account checks. `npm run test:athlete:browser` runs hybrid acceptance; `npm --prefix tests install && npm run test:legacy` runs the archived UX suite.
+- The complete runnable TRAIN archive is `FORGE-4.1-TRAIN.zip`; the historical 4.0 and Genesis 4.1 archives are preserved in the repository.
+- `npm run test:train:browser` runs the desktop/mobile TRAIN flow with offline reload (requires a runnable Playwright Chromium browser).

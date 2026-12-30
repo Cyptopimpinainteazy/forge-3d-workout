@@ -17,3 +17,7 @@ python tools/build-athlete.py /path/to/makehuman-data /tmp/forge-mesh.json
 python tools/embed-athlete.py anatomy.js /tmp/forge-mesh.json
 ```
 NumPy is a development-only dependency. The default skeleton and skin weights are used to bake the shoulder pose. Neither original raw source model nor MakeHuman app code is redistributed; the generated packed skin mesh is embedded in anatomy.js, with locally authored selection IDs and blended boundaries. This is a training visualization, not clinical anatomy, diagnosis or measured recovery.
+
+## TRAIN v4.1 movement references
+
+All 65 root MP4 files are newly generated silent schematic joint-motion references using the repository-authored `tools/build-train-demos.py` (Python Pillow, ffmpeg/libx264; build-time tools only). They are not live trainer footage or clinical/biomechanical animation. Legacy mapped filenames are retained for compatibility; some alternate clips mirror the same schematic. No external video, music, or captured likeness is included. Regenerate from the repository with `python tools/build-train-demos.py`. See the current coverage checklist in `docs/calisthenics-video-checklist.md`.

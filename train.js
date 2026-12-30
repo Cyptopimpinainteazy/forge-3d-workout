@@ -1,0 +1,31 @@
+/* FORGE TRAIN: interval/superset builder; execution uses the shared guided player. */
+(()=>{
+'use strict';
+const E=CaliEngine,T=ForgeTrain,host=document.getElementById('trainRoot'),h=esc;
+let draft=null,preview=null,message='';
+const el=id=>document.getElementById(id),uid=()=>crypto.randomUUID?.()||'train-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+const restrictions=()=>({inj:S.profile.inj||[],exclude:S.profile.exclude||[],readiness:Object.fromEntries(MIDS.map(m=>[m,readiness(m)]))});
+function defaults(){const p=S.profile.genesis?.preferences;return {mode:'hiit',level:p?.level??0,equipment:[...new Set(['floor',...(p?.equipment||[])])],minutes:p?.minutes||15,rounds:2,work:20,rest:45,warmup:true,cooldown:true,first:'cali-wall-push-up',second:'cali-bodyweight-squat'};}
+const options=(entries,selected)=>entries.map(([val,label])=>'<option value="'+h(String(val))+'" '+(String(val)===String(selected)?'selected':'')+'>'+h(label)+'</option>').join('');
+const field=(label,id,entries,value)=>'<label class="gen-field">'+label+'<select id="'+id+'">'+options(entries,value)+'</select></label>';
+const action=(key,label,cls='')=>'<button type="button" data-train="'+key+'" class="'+cls+'">'+h(label)+'</button>';
+function say(s){message=s;const p=el('trainStatus');if(p)p.textContent=s;}
+function config(){return {...draft,...restrictions()};}
+function render(){
+ if(!draft)draft=defaults();const t=draft;
+ const choices=T.choices(config(),'superset'),entries=choices.map(e=>[e.id,e.name]);if(!choices.some(e=>e.id===t.first))t.first=choices[0]?.id||'';if(!choices.some(e=>e.id===t.second)||t.first===t.second)t.second=choices.find(e=>e.id!==t.first)?.id||'';
+ const summary=preview?'<div class="train-sequence">'+preview.items.map((s,i)=>{const e=E.byId(s.id),prep=['warmup','mobility'].includes(e.category);return '<div><span class="gen-order">'+(i+1)+'</span><div><strong>'+h(e.name)+'</strong><small>'+h(prep?e.category:'Work')+' · '+s.target+' '+(e.mode==='reps'?'reps':'sec')+' · '+s.rest+'s '+(t.mode==='superset'&&s.rest===15&&!prep?'transition':'rest')+'</small></div></div>';}).join('')+'</div><div class="gen-actions">'+action('start','Start workout player','pri')+action('save','Save workout')+action('edit','Edit in routine lab')+'</div>':'<p class="mute">Generate a sequence to review the exercises, rounds and recovery periods. Your existing routines and workout history remain unchanged.</p>';
+ host.innerHTML='<div class="gen-layout"><article class="card gen-wizard train-config"><h2>Build your session</h2><p class="mute">Interval training and alternating supersets. Work at a controlled pace; adjust duration or rest if you need to.</p><div class="gen-form">'+field('Training style','trainMode',[['hiit','HIIT / timed intervals'],['superset','Superset A / B']],t.mode)+field('Experience','trainLevel',E.levels.map((v,i)=>[i,v]),t.level)+field('Time budget','trainMinutes',[5,10,15,20,30,45,60].map(v=>[v,v+' min']),t.minutes)+field('Rounds','trainRounds',[1,2,3,4,5,6].map(v=>[v,String(v)]),t.rounds)+(t.mode==='hiit'?field('Work interval','trainWork',[15,20,25,30,40,45,60].map(v=>[v,v+' sec']),t.work):field('Movement A','trainFirst',entries,t.first)+field('Movement B','trainSecond',entries,t.second))+field(t.mode==='superset'?'Rest after B':'Rest interval','trainRest',[30,45,60,75,90,120].map(v=>[v,v+' sec']),t.rest)+'</div><fieldset class="gen-equip"><legend>Equipment available</legend>'+Object.entries(E.equip).map(([k,v])=>'<label><input type="checkbox" data-train-equip="'+k+'" '+(t.equipment.includes(k)?'checked':'')+' '+(k==='floor'?'disabled':'')+'> '+h(v)+'</label>').join('')+'</fieldset><div class="gen-equip"><label><input id="trainWarm" type="checkbox" '+(t.warmup?'checked':'')+'> Warm-up</label><label><input id="trainCool" type="checkbox" '+(t.cooldown?'checked':'')+'> Stretch / cooldown</label></div>'+action('build','Generate workout','pri wide')+'<div class="gen-actions"><button data-go="timed">Timed holds &amp; mobility</button><button data-go="calisthenics">Exercise library</button></div><p id="trainStatus" class="gen-status" role="status">'+h(message)+'</p></article><article class="card gen-preview"><div class="panel-head"><h2>Workout sequence</h2><span class="model-tag">'+(preview?'~'+Math.ceil(T.estimate(preview)/60)+' min':'Preview')+'</span></div>'+summary+'</article></div>';
+}
+function collect(){const t=draft;for(const [key,id] of Object.entries({mode:'trainMode',level:'trainLevel',minutes:'trainMinutes',rounds:'trainRounds',work:'trainWork',rest:'trainRest',first:'trainFirst',second:'trainSecond'})){const v=el(id)?.value;if(v!==undefined)t[key]=['mode','first','second'].includes(key)?v:+v;}t.warmup=el('trainWarm').checked;t.cooldown=el('trainCool').checked;}
+host.addEventListener('change',e=>{if(e.target.dataset.trainEquip){const key=e.target.dataset.trainEquip;draft.equipment=e.target.checked?[...new Set([...draft.equipment,key])]:draft.equipment.filter(x=>x!==key);}collect();preview=null;message='Settings changed. Generate a new preview.';const id=e.target.id;render();if(id)el(id)?.focus();});
+host.addEventListener('click',e=>{const b=e.target.closest('[data-train]');if(!b)return;try{
+ collect();if(b.dataset.train==='build'){preview=T.build(config());message='Sequence ready. Review your movements and rest intervals.';render();return;}
+ if(!preview)return;if(b.dataset.train==='start'||b.dataset.train==='edit'){if(b.dataset.train==='start'&&(S.active||S.profile.calisthenics?.active)){say('A workout is already active. Resume or finish it first.');return;}window.forgeOpenGuided(preview,{level:draft.level,equipment:draft.equipment,start:b.dataset.train==='start'});return;}
+ if(b.dataset.train==='save'){
+  const old=S.profile.calisthenics,data=structuredClone(old||E.defaults());data.routines.push({id:uid(),...structuredClone(preview)});if(DB||!E.validData(data))throw Error('Unable to save: check storage or routine limit.');S.profile.calisthenics=data;
+  if(!persistLocal()){if(old===undefined)delete S.profile.calisthenics;else S.profile.calisthenics=old;throw Error('Storage failed. Existing records are unchanged.');}say('Workout saved to your device and routine library.');return;
+ }
+ }catch(err){say(err.message);}});
+window.forgeTrainRender=render;if(location.hash==='#train')render();
+})();

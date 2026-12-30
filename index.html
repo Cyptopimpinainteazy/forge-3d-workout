@@ -74,9 +74,11 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <link rel="stylesheet" href="forge.css">
 <script src="anatomy.js?v=5"></script>
 <script src="ux-engine.js?v=1"></script>
-<script src="calisthenics-engine.js?v=2"></script>
+<script src="calisthenics-engine.js?v=3"></script>
 <script src="family-engine.js?v=2"></script>
 <script src="genesis-engine.js?v=1"></script>
+<script src="train-engine.js?v=1"></script>
+<link rel="stylesheet" href="train.css?v=1">
 <link rel="stylesheet" href="genesis.css?v=1">
 <link rel="stylesheet" href="calisthenics.css?v=2">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141414"></head>
@@ -122,11 +124,11 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
       <article class="card intelligence-card"><div id="forgeCoachPanel" aria-live="polite"></div></article>
     </div>
   </div>
-  <div class="utility-bar"><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button><button data-go="account">Account &amp; sync</button><a class="gen-utility-link" href="./welcome.html">Membership</a></div>
+  <div class="utility-bar"><button class="pri" data-go="train">FORGE TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button><button data-go="account">Account &amp; sync</button><a class="gen-utility-link" href="./welcome.html">Membership</a></div>
 </section>
 <!-- TRAINING -->
 <section class="view" id="v-training" aria-labelledby="trainingTitle">
-  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
+  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="train">FORGE TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
   <div class="training-grid">
     <div><div class="card" id="sessionCard"></div><div class="card" id="trainingPlanPrompt"><h3>Training plan</h3><p class="mute">Configure a split, goals and available equipment.</p><button class="pri" data-go="plan">Open planner</button></div></div>
     <div><article class="card demo-card"><p class="sec">MOVEMENT STUDIO</p><h2>Exercise demonstrations</h2><p class="mute small">Animated movement references, not individualized form instructions.</p><label class="f">Movement<select id="demoMove"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Biceps curl</option><option value="hinge">Hip hinge</option><option value="press">Overhead press</option><option value="row">Bent-over row</option></select></label><canvas id="demoCanvas" width="440" height="280" aria-label="Animated movement schematic"></canvas><div class="row"><button id="demoPlay" class="pri">Play demo</button><button id="demoReset">Reset</button><label class="f demo-speed">Speed<select id="demoSpeed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label></div><p id="demoCue" class="mute small"></p></article><div id="visionHost"></div></div>
@@ -146,6 +148,10 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
  <div id="accountRoot"></div>
 </section>
 <!-- ORIGINAL BODYWEIGHT TRAINING LAB -->
+<section class="view" id="v-train" aria-labelledby="trainTitle">
+ <div class="screen-heading"><div><p class="eyebrow">FORGE TRAIN · 4.1</p><h1 id="trainTitle">Workout player<span class="accent">.</span></h1><p class="mute">Timed intervals, alternating supersets and guided execution.</p></div><div class="row"><button data-go="calisthenics">Open / resume guided player</button><button data-go="training">Training</button></div></div>
+ <div id="trainRoot"></div>
+</section>
 <section class="view" id="v-calisthenics" aria-labelledby="caliTitle">
   <div class="screen-heading"><div><p class="eyebrow">BODYWEIGHT TRAINING</p><h1 id="caliTitle">Calisthenics<span class="accent">.</span></h1><p class="mute">Build routines, practice skills and log guided sessions.</p></div><button data-go="training">Back to training</button></div>
   <div id="caliRoot"></div>
@@ -153,7 +159,7 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <!-- RECOVERY -->
 <section class="view" id="v-recovery" aria-labelledby="recoveryTitle">
  <div class="screen-heading"><div><p class="eyebrow">RECOVERY &amp; FATIGUE</p><h1 id="recoveryTitle">Recovery<span class="accent">.</span></h1><p class="mute">Estimated workload and your own check-in. Not a medical assessment.</p></div></div>
- <div class="command-grid"><div id="recoveryAnatomy"></div><div><article class="card recovery-card"><form id="recoveryForm" style="margin:12px 0;display:grid;gap:8px"><b>RECOVERY LAB</b><label>Sleep (hours) <input name="sleep" type="number" min="0" max="24" step="0.5" required></label><label>Energy (1 low – 5 high) <input name="energy" type="number" min="1" max="5" required></label><label>Soreness (1 low – 5 high) <input name="soreness" type="number" min="1" max="5" required></label><label>Stress (1 low – 5 high) <input name="stress" type="number" min="1" max="5" required></label><button type="submit">Save daily check-in</button><p id="recoveryResult" aria-live="polite"></p></form></article><article class="card"><div class="panel-head"><h2>Muscle readiness</h2><span class="model-tag">7-day window</span></div><div id="readyList" class="small"></div></article></div></div>
+ <div id="trainRecoveryResume" class="train-resume" hidden><button class="pri" data-go="calisthenics">Resume guided workout</button></div><div class="command-grid"><div id="recoveryAnatomy"></div><div><article class="card recovery-card"><form id="recoveryForm" style="margin:12px 0;display:grid;gap:8px"><b>RECOVERY LAB</b><label>Sleep (hours) <input name="sleep" type="number" min="0" max="24" step="0.5" required></label><label>Energy (1 low – 5 high) <input name="energy" type="number" min="1" max="5" required></label><label>Soreness (1 low – 5 high) <input name="soreness" type="number" min="1" max="5" required></label><label>Stress (1 low – 5 high) <input name="stress" type="number" min="1" max="5" required></label><button type="submit">Save daily check-in</button><p id="recoveryResult" aria-live="polite"></p></form></article><article class="card"><div class="panel-head"><h2>Muscle readiness</h2><span class="model-tag">7-day window</span></div><div id="readyList" class="small"></div></article></div></div>
  <div id="nutritionHost"></div>
 </section>
 <!-- ARENA -->
@@ -572,9 +578,10 @@ async function connect(){
   }catch(e){return false}
 }
 const LOCAL_KEY='forge3d.state.v1';
-let localOK=true;
-function persistLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify({profile:S.profile,plan:S.plan,sessions:S.sessions,active:S.active}));localOK=true;return true}catch(e){localOK=false;setStatus('Local save failed');return false}}
-function loadLocal(){try{const raw=localStorage.getItem(LOCAL_KEY);const migrated=raw===null?ForgeUX.legacyLocal(localStorage):null;if(raw!==null||migrated){const x=raw!==null?JSON.parse(raw):migrated;if(migrated){forgeValidate(LOCAL_KEY,x);localStorage.setItem(LOCAL_KEY,JSON.stringify(x));}if(!x||typeof x!=='object'||!Array.isArray(x.sessions))throw Error('Invalid saved data');S.profile=Object.assign(DEF_PROFILE(),x.profile);S.plan=x.plan||null;S.sessions=x.sessions;S.active=x.active||null;}return true}catch(e){localOK=false;setStatus('Local data unavailable');return false}}
+let localOK=true,localSnapshot=null;
+function localStateMatches(){try{return localStorage.getItem(LOCAL_KEY)===localSnapshot;}catch{return false;}}
+function persistLocal(){try{if(!localStateMatches()){localOK=false;setStatus('Device data changed in another tab. Reload before saving.');return false;}const next=JSON.stringify({profile:S.profile,plan:S.plan,sessions:S.sessions,active:S.active});localStorage.setItem(LOCAL_KEY,next);localSnapshot=next;localOK=true;return true}catch(e){localOK=false;setStatus('Local save failed');return false}}
+function loadLocal(){try{let raw=localStorage.getItem(LOCAL_KEY);const migrated=raw===null?ForgeUX.legacyLocal(localStorage):null;if(raw!==null||migrated){const x=raw!==null?JSON.parse(raw):migrated;if(migrated){forgeValidate(LOCAL_KEY,x);raw=JSON.stringify(x);localStorage.setItem(LOCAL_KEY,raw);}if(!x||typeof x!=='object'||!Array.isArray(x.sessions))throw Error('Invalid saved data');S.profile=Object.assign(DEF_PROFILE(),x.profile);S.plan=x.plan||null;S.sessions=x.sessions;S.active=x.active||null;}localSnapshot=raw;return true}catch(e){localOK=false;setStatus('Local data unavailable');return false}}
 async function saveDoc(name,obj){
   if(!DB){if(persistLocal())setStatus('Saved on device');return;}
   if(!DB||!LOADED) return;
@@ -602,6 +609,7 @@ async function loadAll(){
 /* ============================ RECOVERY MODEL ============================ */
 function allDone(){
   const out=[]; const list=S.sessions.slice(); if(S.active) list.push(S.active);
+  const guided=S.profile.calisthenics?.active;if(guided&&CaliEngine.validActive(guided)&&guided.records.length&&!list.some(s=>s.id===guided.id))list.push(CaliEngine.session(guided,guided.gymId||activeGym().id));
   for(const s of list){
     for(const it of s.items){
       const ex=byId(it.exId); if(!ex) continue;
@@ -613,6 +621,7 @@ function allDone(){
   }
   return out;
 }
+function guidedTargetMuscles(){const a=S.profile.calisthenics?.active,n=a&&CaliEngine.validActive(a)&&CaliEngine.nextSet(a),e=n&&CaliEngine.byId(n.id);return e?[e.m,...e.sec]:[];}
 function refreshDone(){DONE=allDone()}
 function fatigue(m){
   const now=Date.now(),hl=MUSCLES[m].big?48:36; let f=0;
@@ -1454,7 +1463,7 @@ function fillSetupChoices(){
 }
 (async()=>{
   fillSetupChoices();
-  try{window.forgeAnatomy=ForgeAnatomy.mount($('viewer'),{muscles:MIDS, names:MUSCLES, state:m=>({r:readiness(m),known:trainedWithin(m,7),active:!!S.active?.items.some(i=>i.m===m||i.sec.includes(m))}), select:m=>{showMuscle(m);$('muscleSelect').value=m;}})}catch(e){$('viewer').textContent='3D unavailable. Use the muscle selector and readiness list.';}
+  try{window.forgeAnatomy=ForgeAnatomy.mount($('viewer'),{muscles:MIDS, names:MUSCLES, state:m=>({r:readiness(m),known:trainedWithin(m,7),active:!!S.active?.items.some(i=>i.m===m||i.sec.includes(m))||guidedTargetMuscles().includes(m)}), select:m=>{showMuscle(m);$('muscleSelect').value=m;}})}catch(e){$('viewer').textContent='3D unavailable. Use the muscle selector and readiness list.';}
   const ok=await connect();
   if(ok){ try{ await loadAll(); }catch(e){ LOADED=true; } setStatus('Synced'); }
   else { LOADED=true; if(loadLocal())setStatus('On-device storage'); }
@@ -1484,12 +1493,13 @@ function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&
 </script>
 
 <script>
-(()=>{const p=document.createElement('section');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';p.innerHTML='<h2>DATA & PRIVACY</h2><p>Backups include locally saved workout records, recovery, nutrition and body photos. Choose encrypted export to protect your backup. Plain exports and browser storage are not encrypted. Hosted account records are not included.</p><button id="forgeExport">Export plain backup</button><button id="forgeEncrypted">Export encrypted backup</button><label style="display:block">Restore backup <input id="forgeImport" type="file" accept="application/json,.json"></label><p role="status"></p>';document.getElementById('v-log').append(p);const status=p.querySelector('[role=status]');p.querySelector('#forgeExport').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(forgeBackup(localStorage))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Backup prepared.';}catch(e){status.textContent='Backup failed.';}};p.querySelector('#forgeEncrypted').onclick=async()=>{try{const pw=prompt('Backup password (at least 12 characters). Keep it safe; it cannot be recovered.');if(pw===null)return;if(pw!==prompt('Confirm backup password'))throw Error('Passwords do not match');const b=await forgeEncrypt(forgeBackup(localStorage),pw);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Encrypted backup prepared.';}catch(err){status.textContent='Encrypted export failed: '+err.message;}};p.querySelector('#forgeImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>16001000)throw Error('File too large');let b=JSON.parse(await f.text());if(b.version===2){const pw=prompt("Enter backup password");if(pw===null)return;b=await forgeDecrypt(b,pw);}b=ForgeUX.backup(b);if(!confirm('Replace matching local records with this backup? Export your current data first.'))return;forgeRestore(localStorage,b);location.reload();}catch(err){status.textContent='Restore failed: '+err.message;}finally{e.target.value='';}};if(location.protocol==='https:'||location.hostname==='localhost'){if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}})();
+(()=>{const p=document.createElement('section');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';p.innerHTML='<h2>DATA & PRIVACY</h2><p>Backups include locally saved workout records, recovery, nutrition and body photos. Choose encrypted export to protect your backup. Plain exports and browser storage are not encrypted. Hosted account records are not included.</p><button id="forgeExport">Export plain backup</button><button id="forgeEncrypted">Export encrypted backup</button><label style="display:block">Restore backup <input id="forgeImport" type="file" accept="application/json,.json"></label><p role="status"></p>';document.getElementById('v-log').append(p);const status=p.querySelector('[role=status]');p.querySelector('#forgeExport').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(forgeBackup(localStorage))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Backup prepared.';}catch(e){status.textContent='Backup failed.';}};p.querySelector('#forgeEncrypted').onclick=async()=>{try{const pw=prompt('Backup password (at least 12 characters). Keep it safe; it cannot be recovered.');if(pw===null)return;if(pw!==prompt('Confirm backup password'))throw Error('Passwords do not match');const b=await forgeEncrypt(forgeBackup(localStorage),pw);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Encrypted backup prepared.';}catch(err){status.textContent='Encrypted export failed: '+err.message;}};p.querySelector('#forgeImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>16001000)throw Error('File too large');let b=JSON.parse(await f.text());if(b.version===2){const pw=prompt("Enter backup password");if(pw===null)return;b=await forgeDecrypt(b,pw);}b=ForgeUX.backup(b);if(!confirm('Replace matching local records with this backup? Export your current data first.'))return;forgeRestore(localStorage,b);location.reload();}catch(err){status.textContent='Restore failed: '+err.message;}finally{e.target.value='';}};if(window.isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
 </script>
-<script src="cockpit.js?v=7"></script>
-<script src="calisthenics.js?v=4"></script>
+<script src="cockpit.js?v=8"></script>
+<script src="calisthenics.js?v=5"></script>
 <script src="family.js?v=2"></script>
 <script src="genesis.js?v=2"></script>
 <script src="account.js?v=3"></script>
+<script src="train.js?v=1"></script>
 </body>
 </html>

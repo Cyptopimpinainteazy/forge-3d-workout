@@ -2,8 +2,9 @@
 // Optional single-origin account service. Local-first static app remains usable without this service.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{promisify}=require('node:util'),{DatabaseSync}=require('node:sqlite');
 const scrypt=promisify(crypto.scrypt),ROOT=path.resolve(__dirname,'..'),SESSION_TTL=7*86400000;
-const TYPES={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-const STATIC=new Set(['index.html','welcome.html','welcome.css','welcome.js','forge.css','genesis.css','genesis.js','genesis-engine.js','account.js','anatomy.js','ux-engine.js','calisthenics-engine.js','calisthenics.js','calisthenics.css','family-engine.js','family.js','cockpit.js','sw.js','manifest.webmanifest','icon.svg','territory-depin.html','legacy/ux-overhaul/index.html']);
+const TYPES={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp4':'video/mp4'};
+const STATIC=new Set(['index.html','train-engine.js','train.js','train.css','welcome.html','welcome.css','welcome.js','forge.css','genesis.css','genesis.js','genesis-engine.js','account.js','anatomy.js','ux-engine.js','calisthenics-engine.js','calisthenics.js','calisthenics.css','family-engine.js','family.js','cockpit.js','sw.js','manifest.webmanifest','icon.svg','territory-depin.html','legacy/ux-overhaul/index.html']);
+const cali=require('../calisthenics-engine.js');for(const e of cali.exercises)for(const f of cali.videos(e.id))STATIC.add(f);
 const TIERS=new Set(['free','pro','elite','athlete','trainer','gym']);
 const EVENTS=new Set(['landing_view','membership_click','assessment_start','assessment_complete','first_workout_start','plan_interest','account_created']);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -77,7 +78,16 @@ function createForgeServer({dbFile=path.join(ROOT,'.forge-data','accounts.sqlite
    const name=route==='/'?'index.html':decodeURIComponent(route.slice(1));
    if(!STATIC.has(name))return json(res,404,{error:'Not found.'});
    const full=path.join(ROOT,name);if(!fs.existsSync(full))return json(res,404,{error:'Not found.'});
-   res.writeHead(200,{'Content-Type':TYPES[path.extname(full)]||'application/octet-stream','Cache-Control':'no-cache'});if(method==='HEAD')res.end();else fs.createReadStream(full).pipe(res);
+   const type=TYPES[path.extname(full)]||'application/octet-stream',size=fs.statSync(full).size,head={'Content-Type':type,'Cache-Control':'no-cache','Content-Length':size};
+   if(type==='video/mp4'){
+    head['Accept-Ranges']='bytes';
+    if(req.headers.range){const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);let start=m&&m[1]?Number(m[1]):m&&m[2]?Math.max(0,size-Number(m[2])):NaN,end=m&&m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
+     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start){res.writeHead(416,{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'});res.end();return;}
+     res.writeHead(206,{...head,'Content-Length':end-start+1,'Content-Range':'bytes '+start+'-'+end+'/'+size});
+     if(method==='HEAD')res.end();else fs.createReadStream(full,{start,end}).pipe(res);return;
+    }
+   }
+   res.writeHead(200,head);if(method==='HEAD')res.end();else fs.createReadStream(full).pipe(res);
   }catch(e){if(res.headersSent){res.end();return;}json(res,e.status||500,{error:e.status?e.message:'Unable to complete request.'});}
  });
  server.on('close',()=>db?.close());return server;

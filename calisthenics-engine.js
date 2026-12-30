@@ -194,14 +194,31 @@ function validData(data){
  const dt=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));
  return data&&data.version===1&&Array.isArray(data.routines)&&data.routines.length<=100&&data.routines.every(r=>r&&text(r.id)&&validRoutine(r))&&new Set(data.routines.map(r=>r.id)).size===data.routines.length&&Array.isArray(data.schedule)&&data.schedule.length<=365&&data.schedule.every(r=>r&&text(r.id)&&dt(r.date)&&validRoutine(r))&&new Set(data.schedule.map(r=>r.id)).size===data.schedule.length&&Array.isArray(data.favorites)&&data.favorites.every(id=>!!byId(id))&&(data.active===null||validActive(data.active));
 }
-function validActive(a){return a&&text(a.id)&&validRoutine(a)&&Number.isFinite(a.startedAt)&&a.startedAt>0&&Array.isArray(a.records)&&a.records.length<=120&&new Set(a.records.map(r=>r?.index+':'+r?.set)).size===a.records.length&&a.records.every(r=>r&&Number.isInteger(r.index)&&r.index>=0&&r.index<a.items.length&&Number.isInteger(r.set)&&r.set>=0&&r.set<a.items[r.index].sets&&Number.isInteger(r.value)&&r.value>0&&r.value<=(byId(a.items[r.index].id).mode!=='reps'?180:60)&&['easy','ideal','hard'].includes(r.effort)&&Number.isFinite(r.ts));}
-function nextSet(a){for(let index=0;index<a.items.length;index++)for(let set=0;set<a.items[index].sets;set++)if(!a.records.some(r=>r.index===index&&r.set===set))return {index,set,...a.items[index]};return null;}
+function validActive(a){
+ if(!a||!text(a.id)||!validRoutine(a)||!Number.isFinite(a.startedAt)||a.startedAt<=0||!Array.isArray(a.records)||a.records.length>120)return false;
+ const validPosition=r=>r&&Number.isInteger(r.index)&&r.index>=0&&r.index<a.items.length&&Number.isInteger(r.set)&&r.set>=0&&r.set<a.items[r.index].sets;
+ const skipped=a.skipped===undefined?[]:a.skipped;if(!Array.isArray(skipped)||skipped.length>120||!skipped.every(validPosition))return false;
+ if(!a.records.every(r=>validPosition(r)&&Number.isInteger(r.value)&&r.value>0&&r.value<=(byId(a.items[r.index].id).mode!=='reps'?180:60)&&['easy','ideal','hard'].includes(r.effort)&&Number.isFinite(r.ts)))return false;
+ const positions=[...a.records,...skipped].map(r=>r.index+':'+r.set);if(new Set(positions).size!==positions.length)return false;
+ if(a.clock!==undefined&&!validClock(a))return false;
+ return true;
+}
+function nextSet(a){const done=new Set([...a.records,...(a.skipped||[])].map(r=>r.index+':'+r.set));for(let index=0;index<a.items.length;index++)for(let set=0;set<a.items[index].sets;set++)if(!done.has(index+':'+set))return {index,set,...a.items[index]};return null;}
+function validClock(a){const c=a.clock,n=nextSet(a),key=n?n.index+':'+n.set:'';return c&&c.activeId===a.id&&c.key===key&&['ready','prep','hold','rest','reps','done'].includes(c.phase)&&Number.isSafeInteger(c.end)&&c.end>=0&&c.end<=8640000000000000&&Number.isInteger(c.paused)&&c.paused>=0&&c.paused<=300&&(['prep','hold','rest'].includes(c.phase)?c.end>0:c.end===0&&c.paused===0)&&(!n?c.phase==='ready':true);}
 function session(a,gymId,now=Date.now()){
  if(!validActive(a))throw Error('Invalid guided session');
  const items=a.items.map((s,index)=>{const e=byId(s.id);return {exId:e.id,name:e.name,m:e.m,sec:e.sec,rows:a.records.filter(r=>r.index===index).map(r=>({type:['warmup','mobility'].includes(e.category)?'warm':'work',w:0,reps:e.mode!=='reps'?1:r.value,...(e.mode!=='reps'?{seconds:r.value}:{}),effort:r.effort,ts:r.ts,done:true}))};}).filter(it=>it.rows.length);
- return {source:'calisthenics',complete:nextSet(a)===null,plannedSets:a.items.reduce((n,s)=>n+s.sets,0),completedSets:a.records.length,id:a.id,date:a.startedAt,startedAt:a.startedAt,endedAt:now,dayName:a.name,gymId,deload:false,light:false,items};
+ return {source:'calisthenics',complete:nextSet(a)===null&&!(a.skipped||[]).length,plannedSets:a.items.reduce((n,s)=>n+s.sets,0),completedSets:a.records.length,...((a.skipped||[]).length?{skippedSets:a.skipped.length}:{}),id:a.id,date:a.startedAt,startedAt:a.startedAt,endedAt:now,dayName:a.name,gymId,deload:false,light:false,items};
 }
 const media={
+ 'cali-timed-bodyweight-squat':['timed-squat.mp4'],
+ 'cali-controlled-step-jacks':['step-jacks.mp4'],
+ 'cali-jumping-jacks':['jumping-jacks.mp4'],
+ 'cali-easy-marching':['easy-marching.mp4'],
+ 'cali-plank-jacks':['plank-jacks.mp4'],
+ 'cali-forearm-plank':['forearm-plank.mp4'],
+ 'cali-calf-stretch':['calf-stretch.mp4'],
+ 'cali-hip-hinge-rehearsal':['hip-hinge.mp4'],
  'cali-push-up':['pushup.mp4','man-pushup.mp4','man-pushup-v2.mp4'],
  'cali-timed-plank-shoulder-taps':['plank.mp4'],
  'cali-heel-raise':['calf.mp4'],
@@ -251,5 +268,5 @@ const media={
  'cali-skater-jump':['skater.mp4','man-skater.mp4']
 };
 const videos=id=>(media[id]||[]).slice();
-return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
+return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validActive,validClock,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
 });

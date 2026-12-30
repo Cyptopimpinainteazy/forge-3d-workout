@@ -1,10 +1,10 @@
 # Calisthenics demo video checklist
 
-Tick an exercise once its clip is filmed and linked in calisthenics-engine.js (the `media` table).
+Checked entries have bundled **original schematic motion references**, not filmed trainer demonstrations. All 65 clips are offline-capable; remaining movements retain text cues.
 
-Done: 47 of 104.
+Done: 55 of 104.
 
-## Push (15/19)
+## push (15/19)
 
 - [x] Wall push-up — wall-pushup.mp4
 - [x] Knee push-up — knee-pushup.mp4
@@ -26,7 +26,7 @@ Done: 47 of 104.
 - [ ] Dumbbell overhead triceps extension
 - [ ] Band chest press
 
-## Pull (11/16)
+## pull (11/16)
 
 - [x] Prone Y raise — prone-y-raise.mp4
 - [x] Prone reverse fly — prone-reverse-fly.mp4
@@ -45,7 +45,7 @@ Done: 47 of 104.
 - [ ] Band face pull
 - [ ] Band row
 
-## Legs (13/22)
+## legs (13/22)
 
 - [x] Bodyweight squat — bodyweight-squat.mp4
 - [x] Reverse lunge — lunges.mp4, couple-lunges.mp4
@@ -70,10 +70,10 @@ Done: 47 of 104.
 - [ ] Bench hip thrust
 - [ ] Glute bridge march
 
-## Core (0/16)
+## core (1/16)
 
 - [ ] Dead bug
-- [ ] Forearm plank
+- [x] Forearm plank — forearm-plank.mp4
 - [ ] Side plank
 - [ ] Hollow tuck hold
 - [ ] Hollow body hold
@@ -89,20 +89,20 @@ Done: 47 of 104.
 - [ ] Dumbbell farmer carry
 - [ ] Kettlebell Turkish get-up
 
-## Warm-up (1/8)
+## warmup (3/8)
 
-- [ ] Easy marching
+- [x] Easy marching — easy-marching.mp4
 - [x] Arm circles — arms.mp4
 - [ ] Ankle rocks
-- [ ] Hip hinge rehearsal
+- [x] Hip hinge rehearsal — hip-hinge.mp4
 - [ ] Easy squat rehearsal
 - [ ] Shoulder blade glide
 - [ ] Inchworm
 - [ ] Wrist mobility rocks
 
-## Mobility (0/8)
+## mobility (1/8)
 
-- [ ] Calf stretch
+- [x] Calf stretch — calf-stretch.mp4
 - [ ] Seated hamstring stretch
 - [ ] Half-kneeling hip stretch
 - [ ] Standing chest stretch
@@ -111,26 +111,20 @@ Done: 47 of 104.
 - [ ] Doorway pec stretch
 - [ ] Thoracic rotation
 
-## Interval (7/15)
+## interval (11/15)
 
-- [ ] Controlled step jacks
+- [x] Controlled step jacks — step-jacks.mp4
 - [x] Standing alternating knee lift — highknees.mp4, woman-highknees.mp4, woman-highknees-v2.mp4
-- [ ] Timed bodyweight squat
+- [x] Timed bodyweight squat — timed-squat.mp4
 - [x] Elevated mountain climber — climbers.mp4, woman-climbers.mp4
 - [ ] Shadow boxing footwork
 - [x] Timed plank shoulder taps — plank.mp4
 - [x] Jump squat — jumpsquat.mp4, woman-jumpsquat.mp4, woman-jumpsquat-v2.mp4
 - [x] Burpee — burpee.mp4, man-burpee.mp4
-- [ ] Jumping jacks
+- [x] Jumping jacks — jumping-jacks.mp4
 - [ ] Bear crawl
-- [ ] Plank jacks
+- [x] Plank jacks — plank-jacks.mp4
 - [ ] Kettlebell swing
 - [x] Box jump — boxjump.mp4
 - [ ] Jump rope
 - [x] Skater jump — skater.mp4, man-skater.mp4
-
-## Clips not yet matched to an exercise
-
-- skater.mp4, man-skater.mp4 (skater jumps: no catalog exercise yet)
-- boxjump.mp4 (box jumps: no catalog exercise yet)
-- sprint.mp4, man-sprint.mp4, man-sprint-v2.mp4, hillsprint.mp4, run-outdoor.mp4, run-treadmill.mp4, trail.mp4, recovery.mp4, woman-jog.mp4, couple-run.mp4 (cardio, outside the calisthenics catalog)
