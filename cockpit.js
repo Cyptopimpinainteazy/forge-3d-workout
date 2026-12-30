@@ -28,7 +28,7 @@
     for(const button of q('nav').querySelectorAll('button')){const on=button.dataset.v===primary;button.classList.toggle('on',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
     if(view==='today'||view==='recovery'||view==='arena'||view==='training')renderToday();
     if(view==='calisthenics')window.forgeCaliRender?.();
-    if(view==='arena')window.forgeFamilyRender?.();
+    if(view==='arena'){window.forgeFamilyRender?.();window.forgeDominionRender?.();}
     if(view==='genesis')window.forgeGenesisRender?.();
     if(view==='timed')window.forgeTimedRender?.();
     if(view==='train')window.forgeTrainRender?.();

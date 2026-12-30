@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FORGE 4.1 — Project Superhuman X3</title>
+<title>FORGE 4.2 — Project Superhuman X3</title>
 <meta name="claude:search" content="FORGE 3D is a workout planner and logger with a clickable 3D body whose muscles light up by recovery state. It generates split-based weekly routines, estimates one-rep max for progressive overload, adapts to set effort ratings, schedules deloads, and manages gym equipment and plate inventories. Other names: lifting tracker, strength log, gym workout app.">
 <style>
 :root{--bg:#0b0e14;--panel:#141a24;--line:#243042;--text:#e8edf5;--mute:#8a96aa;--acc:#ff5a36;--ok:#3ddc84;--warn:#ffc857;--bad:#ff4d4d;--idle:#3a4456}
@@ -74,18 +74,19 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <link rel="stylesheet" href="forge.css">
 <script src="anatomy.js?v=5"></script>
 <script src="ux-engine.js?v=1"></script>
-<script src="calisthenics-engine.js?v=3"></script>
+<script src="calisthenics-engine.js?v=4"></script>
 <script src="family-engine.js?v=2"></script>
 <script src="genesis-engine.js?v=1"></script>
 <script src="train-engine.js?v=1"></script>
 <link rel="stylesheet" href="train.css?v=1">
 <link rel="stylesheet" href="genesis.css?v=1">
-<link rel="stylesheet" href="calisthenics.css?v=2">
+<link rel="stylesheet" href="dominion.css?v=1">
+<link rel="stylesheet" href="calisthenics.css?v=3">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141414"></head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="app-header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.1</span><small>PROJECT SUPERHUMAN X3</small></span></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.2</span><small>PROJECT SUPERHUMAN X3</small></span></div>
   <nav id="nav" aria-label="Primary navigation">
     <button class="on" data-v="today" aria-current="page"><span aria-hidden="true">◈</span>Command<span class="nav-extra"> Center</span></button>
     <button data-v="training"><span aria-hidden="true">▰</span>Training</button>
@@ -167,7 +168,8 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
  <div class="screen-heading"><div><p class="eyebrow">MISSIONS &amp; PROGRESSION</p><h1 id="arenaTitle">Arena<span class="accent">.</span></h1><p class="mute">Build consistency. Earn progress through logged training.</p></div></div>
  <div class="arena-top"><article class="card rank-card"><p class="sec">ATHLETE PROGRESSION</p><div class="rank-mark" aria-hidden="true">X3</div><div id="superhumanProgress" aria-live="polite"></div><div id="gamify" class="mute small"></div></article><article class="card"><p class="sec">ACHIEVEMENTS</p><h2>Skill tree</h2><div id="skillPanel" aria-live="polite"></div></article></div>
  <article class="card arena-missions"><p class="sec">ACTIVE CHALLENGES</p><div id="arenaPanel"></div></article>
- <div id="familyHost"></div>
+ <div id="dominionHost" aria-label="Online family arena"></div>
+ <section aria-label="Offline family scorecards"><h2 class="sec">OFFLINE FAMILY SCORECARDS</h2><div id="familyHost"></div></section>
  <article class="card"><h2>Territory training</h2><p class="mute">Optional GPS interval and territory prototype. Rewards are simulated, not redeemable tokens.</p><a href="./territory-depin.html">Open DePIN Territory</a></article>
 </section>
 
@@ -1495,11 +1497,12 @@ function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&
 <script>
 (()=>{const p=document.createElement('section');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';p.innerHTML='<h2>DATA & PRIVACY</h2><p>Backups include locally saved workout records, recovery, nutrition and body photos. Choose encrypted export to protect your backup. Plain exports and browser storage are not encrypted. Hosted account records are not included.</p><button id="forgeExport">Export plain backup</button><button id="forgeEncrypted">Export encrypted backup</button><label style="display:block">Restore backup <input id="forgeImport" type="file" accept="application/json,.json"></label><p role="status"></p>';document.getElementById('v-log').append(p);const status=p.querySelector('[role=status]');p.querySelector('#forgeExport').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(forgeBackup(localStorage))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Backup prepared.';}catch(e){status.textContent='Backup failed.';}};p.querySelector('#forgeEncrypted').onclick=async()=>{try{const pw=prompt('Backup password (at least 12 characters). Keep it safe; it cannot be recovered.');if(pw===null)return;if(pw!==prompt('Confirm backup password'))throw Error('Passwords do not match');const b=await forgeEncrypt(forgeBackup(localStorage),pw);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Encrypted backup prepared.';}catch(err){status.textContent='Encrypted export failed: '+err.message;}};p.querySelector('#forgeImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>16001000)throw Error('File too large');let b=JSON.parse(await f.text());if(b.version===2){const pw=prompt("Enter backup password");if(pw===null)return;b=await forgeDecrypt(b,pw);}b=ForgeUX.backup(b);if(!confirm('Replace matching local records with this backup? Export your current data first.'))return;forgeRestore(localStorage,b);location.reload();}catch(err){status.textContent='Restore failed: '+err.message;}finally{e.target.value='';}};if(window.isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
 </script>
-<script src="cockpit.js?v=8"></script>
-<script src="calisthenics.js?v=5"></script>
-<script src="family.js?v=2"></script>
+<script src="cockpit.js?v=9"></script>
+<script src="calisthenics.js?v=6"></script>
+<script src="family.js?v=3"></script>
 <script src="genesis.js?v=2"></script>
-<script src="account.js?v=3"></script>
+<script src="account.js?v=4"></script>
 <script src="train.js?v=1"></script>
+<script src="dominion.js?v=1"></script>
 </body>
 </html>
