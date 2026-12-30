@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       const target=page.locator('#viewer canvas');const box=await target.boundingBox();
       const first=(await snapshot()).frames;await page.waitForTimeout(350);assert.equal((await snapshot()).frames,first,'idle drawing should stop');
-      await page.mouse.click(box.x+box.width*.5,box.y+box.height*.42);
+      await page.mouse.click(box.x+box.width*.5,box.y+box.height*(name==='mobile'?.3:.42));
       await page.waitForFunction(()=>window.forgeAnatomy.snapshot().selected!==null);
       assert.ok(['chest','abs'].includes((await snapshot()).selected),'front tissue should pick chest/abs');
       await page.locator('#viewBack').click();await page.waitForFunction(()=>Math.abs(window.forgeAnatomy.snapshot().yaw-Math.PI)<.01);

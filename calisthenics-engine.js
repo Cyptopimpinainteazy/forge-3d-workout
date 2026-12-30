@@ -123,10 +123,30 @@ const rows=[
  ['Ankle weight donkey kick','glutes',['hamstrings'],'ankle',0,'legs','reps',12,'Kick the heel up with a neutral spine and no arching.',['lower-back']],
  ['Ankle weight marching','quads',['calves'],'ankle',0,'warmup','timed',45,'March tall and keep the pace easy.',[]],
 
+ ['Barbell back squat','quads',['glutes','lower-back'],'barbell',1,'legs','reps',6,'Brace before each rep and keep the bar over mid-foot.',['knee','lower-back']],
+ ['Barbell Romanian deadlift','hamstrings',['glutes','lower-back'],'barbell',1,'legs','reps',8,'Hinge at the hips with a flat back and the bar close to the legs.',['lower-back']],
+ ['Barbell bench press','chest',['triceps','front-delts'],'barbell',1,'push','reps',6,'Lower to mid-chest with the wrists stacked over the elbows.',['shoulder','wrist']],
+ ['Barbell bent-over row','lats',['biceps','rear-delts'],'barbell',1,'pull','reps',8,'Brace the trunk and pull the bar toward the lower ribs.',['lower-back','shoulder']],
+ ['Rack pull-up','lats',['biceps','rear-delts'],'rack',1,'pull','reps',6,'Grip the rack bar and pull the chest toward it with control.',['shoulder','elbow']],
+ ['Rack split squat','quads',['glutes'],'rack',1,'legs','reps',8,'Hold the rack for balance and keep the front knee over the ankle.',['knee']],
+ ['Cable row','lats',['biceps','rear-delts'],'cable',0,'pull','reps',10,'Sit tall and pull the handle to the navel without leaning back.',['lower-back']],
+ ['Cable face pull','rear-delts',['traps','rotator-cuff'],'cable',0,'pull','reps',12,'Pull the rope toward the forehead with elbows high.',['shoulder']],
+ ['Cable tricep pushdown','triceps',[],'cable',0,'push','reps',12,'Keep elbows pinned to the sides and extend fully.',['elbow']],
+ ['Cable pallof press','abs',['obliques'],'cable',0,'core','reps',10,'Press the handle out and resist the rotation for each rep.',['lower-back']],
+ ['Cable woodchop','obliques',['abs','glutes'],'cable',1,'core','reps',10,'Rotate through the hips and keep the arms long.',['lower-back','shoulder']],
+ ['Incline treadmill walk','calves',['glutes','hamstrings'],'cardio',0,'interval','timed',180,'Walk at a steady pace with the incline set so you can talk.',['knee']],
+ ['Bike intervals','quads',['glutes','calves'],'cardio',0,'interval','timed',60,'Pedal hard for the work interval, then spin easy to recover.',['knee']],
+ ['Rower intervals','lats',['quads','biceps'],'cardio',1,'interval','timed',60,'Drive with the legs first, then lean back and pull.',['lower-back']],
+ ['Stair climber intervals','glutes',['quads','calves'],'cardio',1,'interval','timed',60,'Climb with full steps and hold the rails lightly.',['knee']],
+ ['Kneeling ab wheel rollout','abs',['lats','front-delts'],'abwheel',0,'core','reps',6,'Start on the knees and roll out only as far as the trunk stays braced.',['shoulder','lower-back','wrist']],
+ ['Ab wheel pike','abs',['lats','front-delts'],'abwheel',2,'core','reps',6,'Roll out from a standing start, then pike the hips up with control.',['shoulder','lower-back','wrist']],
+ ['Hyperextension','glutes',['hamstrings','lower-back'],'hyper',0,'legs','reps',12,'Hinge from the hips and raise the torso to a straight line only.',['lower-back']],
+ ['Reverse hyperextension','glutes',['hamstrings','lower-back'],'hyper',1,'legs','reps',12,'Lift the legs with a controlled swing and avoid jerking the spine.',['lower-back','hip']],
+
 ].map(([name,m,sec,equipment,level,category,mode,target,cue,tags])=>({id:'cali-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),name,m,sec,equipment,level,category,mode,target,cue,tags,eq:'bodyweight',c:true,labOnly:true}));
 const byId=id=>rows.find(x=>x.id===id);
 const levels=['Foundation','Intermediate','Advanced'];
-const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars',dumbbells:'Dumbbells',kettlebell:'Kettlebell',bands:'Resistance bands',bench:'Sturdy bench or chair',box:'Step or box','jump-rope':'Jump rope',suspension:'Suspension trainer',medball:'Medicine ball',roller:'Foam roller',ankle:'Ankle weights'};
+const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars',dumbbells:'Dumbbells',kettlebell:'Kettlebell',bands:'Resistance bands',bench:'Sturdy bench or chair',box:'Step or box','jump-rope':'Jump rope',suspension:'Suspension trainer',medball:'Medicine ball',roller:'Foam roller',ankle:'Ankle weights',barbell:'Barbell and plates',rack:'Power rack or squat stand',cable:'Cable station or functional trainer',cardio:'Treadmill, bike, rower or stair climber',abwheel:'Ab wheel',hyper:'Back extension bench'};
 const unit=(id)=>byId(id)?.mode!=='reps'?'sec':'reps';
 function allowed(e,opts){return e.level<=opts.level&&opts.equipment.includes(e.equipment)&&!e.tags.some(t=>(opts.inj||[]).includes(t))&&![e.m,...e.sec].some(m=>(opts.exclude||[]).includes(m));}
 function step(id,sets,target,rest){const e=byId(id);if(!e)throw Error('Unknown exercise');return {id,sets:Number(sets),target:Number(target),rest:Number(rest)};}
