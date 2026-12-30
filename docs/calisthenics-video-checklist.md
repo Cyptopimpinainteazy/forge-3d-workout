@@ -2,9 +2,9 @@
 
 Tick an exercise once its clip is filmed and linked in calisthenics-engine.js (the `media` table).
 
-Done: 45 of 80.
+Done: 47 of 104.
 
-## Push (15/15)
+## Push (15/19)
 
 - [x] Wall push-up — wall-pushup.mp4
 - [x] Knee push-up — knee-pushup.mp4
@@ -21,8 +21,12 @@ Done: 45 of 80.
 - [x] Archer push-up — archer-pushup.mp4
 - [x] Hindu push-up — hindu-pushup.mp4
 - [x] Bench dip — bench-dip.mp4
+- [ ] Dumbbell shoulder press
+- [ ] Dumbbell floor press
+- [ ] Dumbbell overhead triceps extension
+- [ ] Band chest press
 
-## Pull (11/11)
+## Pull (11/16)
 
 - [x] Prone Y raise — prone-y-raise.mp4
 - [x] Prone reverse fly — prone-reverse-fly.mp4
@@ -35,8 +39,13 @@ Done: 45 of 80.
 - [x] Supported hang — supported-hang.mp4
 - [x] Inverted row — inverted-row.mp4
 - [x] Negative pull-up — negative-pullup.mp4
+- [ ] Dumbbell bent-over row
+- [ ] Dumbbell curl
+- [ ] Band pull-apart
+- [ ] Band face pull
+- [ ] Band row
 
-## Legs (13/13)
+## Legs (13/22)
 
 - [x] Bodyweight squat — bodyweight-squat.mp4
 - [x] Reverse lunge — lunges.mp4, couple-lunges.mp4
@@ -51,8 +60,17 @@ Done: 45 of 80.
 - [x] Step-up — step-up.mp4
 - [x] Wall sit — wall-sit.mp4
 - [x] Single-leg heel raise — single-leg-heel-raise.mp4
+- [ ] Dumbbell goblet squat
+- [ ] Dumbbell Romanian deadlift
+- [ ] Dumbbell lunge
+- [ ] Band lateral walk
+- [ ] Band hip thrust
+- [ ] Bench step-down
+- [ ] Bench Bulgarian split squat
+- [ ] Bench hip thrust
+- [ ] Glute bridge march
 
-## Core (0/14)
+## Core (0/16)
 
 - [ ] Dead bug
 - [ ] Forearm plank
@@ -68,6 +86,8 @@ Done: 45 of 80.
 - [ ] Superman hold
 - [ ] Hollow rock
 - [ ] Ab wheel rollout
+- [ ] Dumbbell farmer carry
+- [ ] Kettlebell Turkish get-up
 
 ## Warm-up (1/8)
 
@@ -91,7 +111,7 @@ Done: 45 of 80.
 - [ ] Doorway pec stretch
 - [ ] Thoracic rotation
 
-## Interval (5/11)
+## Interval (7/15)
 
 - [ ] Controlled step jacks
 - [x] Standing alternating knee lift — highknees.mp4, woman-highknees.mp4, woman-highknees-v2.mp4
@@ -104,6 +124,10 @@ Done: 45 of 80.
 - [ ] Jumping jacks
 - [ ] Bear crawl
 - [ ] Plank jacks
+- [ ] Kettlebell swing
+- [x] Box jump — boxjump.mp4
+- [ ] Jump rope
+- [x] Skater jump — skater.mp4, man-skater.mp4
 
 ## Clips not yet matched to an exercise
 

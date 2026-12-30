@@ -82,11 +82,35 @@ const rows=[
  ['Wrist mobility rocks','forearms',[],'floor',0,'warmup','timed',20,'Rock forward and back gently on the hands; stop at any pain.',['wrist']],
  ['Doorway pec stretch','chest',['front-delts'],'floor',0,'mobility','hold',25,'Use a gentle doorway stretch and avoid shoulder pain.',['shoulder']],
  ['Thoracic rotation','lats',['traps'],'floor',0,'mobility','timed',25,'Rotate the upper back gently while the hips stay still.',['shoulder','lower-back']],
+ ['Dumbbell goblet squat','quads',['glutes'],'dumbbells',0,'legs','reps',10,'Hold one dumbbell at the chest and keep the torso tall.',['knee','hip']],
+ ['Dumbbell Romanian deadlift','hamstrings',['glutes','lower-back'],'dumbbells',1,'legs','reps',10,'Hinge at the hips with soft knees and a flat back.',['lower-back']],
+ ['Dumbbell lunge','quads',['glutes'],'dumbbells',1,'legs','reps',8,'Step forward and keep the front knee over the ankle.',['knee']],
+ ['Dumbbell bent-over row','lats',['biceps','rear-delts'],'dumbbells',0,'pull','reps',10,'Brace the trunk and pull the elbows toward the hips.',['lower-back','shoulder']],
+ ['Dumbbell curl','biceps',['forearms'],'dumbbells',0,'pull','reps',10,'Keep elbows still and control the lowering phase.',['elbow']],
+ ['Dumbbell shoulder press','front-delts',['side-delts','triceps'],'dumbbells',1,'push','reps',8,'Press overhead without arching the lower back.',['shoulder']],
+ ['Dumbbell floor press','chest',['triceps','front-delts'],'dumbbells',0,'push','reps',8,'Lower until the upper arms touch the floor.',['shoulder']],
+ ['Dumbbell overhead triceps extension','triceps',[],'dumbbells',0,'push','reps',10,'Keep elbows close to the head and move only the forearms.',['elbow','shoulder']],
+ ['Dumbbell farmer carry','forearms',['traps','abs'],'dumbbells',0,'core','timed',30,'Walk tall with the weights at your sides.',['shoulder','lower-back']],
+ ['Kettlebell swing','glutes',['hamstrings','lower-back'],'kettlebell',1,'interval','timed',30,'Hinge and snap the hips; keep the arms relaxed.',['lower-back','shoulder']],
+ ['Kettlebell Turkish get-up','front-delts',['abs','glutes'],'kettlebell',2,'core','reps',3,'Move slowly and keep the weight locked overhead.',['shoulder','wrist']],
+ ['Band pull-apart','rear-delts',['traps'],'bands',0,'pull','reps',15,'Pull the band apart at chest height.',['shoulder']],
+ ['Band face pull','rear-delts',['traps'],'bands',0,'pull','reps',12,'Pull toward the face and keep the elbows high.',['shoulder']],
+ ['Band row','lats',['biceps','rear-delts'],'bands',0,'pull','reps',12,'Keep the chest tall and the lower back neutral.',['lower-back']],
+ ['Band chest press','chest',['triceps'],'bands',0,'push','reps',12,'Anchor the band behind you at chest height.',['shoulder']],
+ ['Band lateral walk','glutes',['side-delts'],'bands',0,'legs','reps',12,'Keep the knees soft and step sideways slowly.',['knee','hip']],
+ ['Band hip thrust','glutes',['hamstrings'],'bands',0,'legs','reps',12,'Keep ribs down and drive through the heels.',['lower-back']],
+ ['Bench step-down','quads',['glutes'],'bench',0,'legs','reps',8,'Lower with control and keep the knee over the toes.',['knee']],
+ ['Bench Bulgarian split squat','quads',['glutes'],'bench',2,'legs','reps',6,'Rear foot on the bench; keep the front knee over the ankle.',['knee','hip']],
+ ['Bench hip thrust','glutes',['hamstrings'],'bench',0,'legs','reps',12,'Keep the shoulders on the bench and drive through the heels.',['lower-back']],
+ ['Box jump','quads',['glutes','calves'],'box',1,'interval','timed',25,'Land softly with both feet and step back down.',['knee']],
+ ['Jump rope','calves',['quads'],'jump-rope',0,'interval','timed',30,'Stay on the balls of the feet and keep the turns small.',['ankle','knee']],
+ ['Skater jump','quads',['glutes'],'floor',1,'interval','timed',25,'Land softly on one leg and glide side to side.',['knee']],
+ ['Glute bridge march','glutes',['hamstrings'],'floor',0,'legs','reps',12,'Lift and lower one knee at a time while the hips stay level.',['lower-back']],
 
 ].map(([name,m,sec,equipment,level,category,mode,target,cue,tags])=>({id:'cali-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),name,m,sec,equipment,level,category,mode,target,cue,tags,eq:'bodyweight',c:true,labOnly:true}));
 const byId=id=>rows.find(x=>x.id===id);
 const levels=['Foundation','Intermediate','Advanced'];
-const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars'};
+const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars',dumbbells:'Dumbbells',kettlebell:'Kettlebell',bands:'Resistance bands',bench:'Sturdy bench or chair',box:'Step or box','jump-rope':'Jump rope'};
 const unit=(id)=>byId(id)?.mode!=='reps'?'sec':'reps';
 function allowed(e,opts){return e.level<=opts.level&&opts.equipment.includes(e.equipment)&&!e.tags.some(t=>(opts.inj||[]).includes(t))&&![e.m,...e.sec].some(m=>(opts.exclude||[]).includes(m));}
 function step(id,sets,target,rest){const e=byId(id);if(!e)throw Error('Unknown exercise');return {id,sets:Number(sets),target:Number(target),rest:Number(rest)};}
@@ -139,7 +163,14 @@ const programs=[
  routine('Advanced push-pull',2,'Upper-body strength with pulls and dips.',[['Diamond push-up',3,5,75],['Chin-up',3,5,90],['Ring row',3,8,75],['Parallel bar dip',3,5,90]]),
  routine('Strength endurance',2,'High-rep advanced push, legs and conditioning.',[['Archer push-up',3,4,75],['Jump squat',3,25,60],['Bear crawl',3,20,60]]),
  routine('Full-body conditioning',2,'Hard intervals across the whole body.',[['Burpee',4,30,30],['Bear crawl',3,25,30],['Jump squat',3,30,30],['Plank jacks',3,25,30]]),
- routine('Advanced leg power',2,'Jumping and single-leg strength together.',[['Pistol squat progression',3,4,90],['Jump squat',4,25,60],['Nordic hamstring curl',3,4,90]])
+ routine('Advanced leg power',2,'Jumping and single-leg strength together.',[['Pistol squat progression',3,4,90],['Jump squat',4,25,60],['Nordic hamstring curl',3,4,90]]),
+ routine('Dumbbell beginner',0,'Gentle dumbbell strength for the whole body.',[['Dumbbell goblet squat',2,10,60],['Dumbbell floor press',2,8,60],['Dumbbell bent-over row',2,10,60]]),
+ routine('Dumbbell full body',1,'Strength basics with one pair of dumbbells.',[['Dumbbell goblet squat',3,10,60],['Dumbbell Romanian deadlift',3,10,75],['Dumbbell shoulder press',3,8,75],['Dumbbell bent-over row',3,10,75]]),
+ routine('Band pull and press',0,'Resistance band upper body with no bar needed.',[['Band pull-apart',3,15,45],['Band face pull',3,12,45],['Band row',3,12,60],['Band chest press',2,12,60]]),
+ routine('Band glute activation',0,'Band and floor work for hips and glutes.',[['Band lateral walk',2,12,45],['Glute bridge march',2,12,45],['Band hip thrust',2,12,60]]),
+ routine('Kettlebell conditioning',1,'Kettlebell and dumbbell conditioning.',[['Kettlebell swing',4,30,45],['Kettlebell Turkish get-up',2,3,90],['Dumbbell farmer carry',3,30,45]]),
+ routine('Bench leg strength',1,'Single-leg strength with a sturdy bench or chair.',[['Bench step-down',3,8,60],['Bench hip thrust',3,12,75],['Bench Bulgarian split squat',2,6,90]]),
+ routine('Box and rope intervals',1,'Plyometric intervals with a step or box and a jump rope.',[['Box jump',3,25,60],['Skater jump',3,25,45],['Jump rope',2,30,45]])
 ];
 const skills=[
  {name:'Push-up',ids:['Wall push-up','Knee push-up','Push-up','Close-grip push-up'],goals:[12,10,12,8]},
@@ -215,7 +246,9 @@ const media={
  'cali-side-lunge':['side-lunge.mp4'],
  'cali-step-up':['step-up.mp4'],
  'cali-wall-sit':['wall-sit.mp4'],
- 'cali-single-leg-heel-raise':['single-leg-heel-raise.mp4']
+ 'cali-single-leg-heel-raise':['single-leg-heel-raise.mp4'],
+ 'cali-box-jump':['boxjump.mp4'],
+ 'cali-skater-jump':['skater.mp4','man-skater.mp4']
 };
 const videos=id=>(media[id]||[]).slice();
 return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
