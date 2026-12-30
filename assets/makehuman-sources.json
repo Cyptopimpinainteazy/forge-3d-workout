@@ -1,0 +1,70 @@
+[
+  {
+    "p": "base.obj",
+    "sha": "d26635e9326e3cca30778fd7b9c00062b03cce09"
+  },
+  {
+    "p": "targets/macrodetails/african-male-young.target",
+    "sha": "dd5743e48700267d76596f575bf17b4b5cc3b3e0"
+  },
+  {
+    "p": "targets/macrodetails/asian-male-young.target",
+    "sha": "8cd3ef3e9ddb06ee2d166f75f9ac10871251f938"
+  },
+  {
+    "p": "targets/macrodetails/caucasian-male-young.target",
+    "sha": "c3b82f92c5ced85599199cd184b0faf3b3fc6881"
+  },
+  {
+    "p": "targets/macrodetails/universal-male-young-maxmuscle-averageweight.target",
+    "sha": "b7c039c7f463fe1f1721b9ab269c7248d9c4f2f7"
+  },
+  {
+    "p": "targets/macrodetails/universal-male-young-maxmuscle-minweight.target",
+    "sha": "6b21e86b3800e7bd736b8d9aa98cd98040acd334"
+  },
+  {
+    "p": "targets/torso/torso-muscle-pectoral-incr.target",
+    "sha": "748ac8f473d9cb45086b662b9891ea71fdf56f04"
+  },
+  {
+    "p": "targets/torso/torso-muscle-dorsi-incr.target",
+    "sha": "c215cf67a90c46fb34d09b9b14ed11cdf8f3de61"
+  },
+  {
+    "p": "rigs/default.mhskel",
+    "sha": "b02cbecae00143856410d7561adf006d83bf9b3e"
+  },
+  {
+    "p": "rigs/default_weights.mhw",
+    "sha": "66185806afacf87749be8e5cf6dbf66496b2a6b0"
+  },
+  {
+    "p": "targets/stomach/stomach-tone-incr.target",
+    "sha": "8abe26479753391e4f92f2c625e1dee37517a01e"
+  },
+  {
+    "p": "targets/armslegs/l-upperarm-muscle-incr.target",
+    "sha": "6d60be62441dddd428523bf1c1f01bb78a237631"
+  },
+  {
+    "p": "targets/armslegs/r-upperarm-muscle-incr.target",
+    "sha": "3c312e445189d836bf6413903207542955a15ca5"
+  },
+  {
+    "p": "targets/armslegs/l-upperarm-shoulder-muscle-incr.target",
+    "sha": "8b7a68ae1755075505aae515a367e9ba57312653"
+  },
+  {
+    "p": "targets/armslegs/r-upperarm-shoulder-muscle-incr.target",
+    "sha": "99375b9747b8b0578035aa9315c33f28aef6dce9"
+  },
+  {
+    "p": "targets/armslegs/l-upperleg-muscle-incr.target",
+    "sha": "534e022f995865ebfe5ac6b8f03107c5dbf81e57"
+  },
+  {
+    "p": "targets/armslegs/r-upperleg-muscle-incr.target",
+    "sha": "82555abf562bbda689187f655060ee80d0ed1816"
+  }
+]

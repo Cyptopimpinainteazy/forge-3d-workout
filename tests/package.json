@@ -1,0 +1,12 @@
+{
+  "name": "forge-3d-workout-tests",
+  "private": true,
+  "description": "End-to-end checks for FORGE 3D, run in jsdom",
+  "scripts": {
+    "test": "node e2e.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "three": "0.128.0"
+  }
+}

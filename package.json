@@ -1,0 +1,16 @@
+{
+  "name": "forge-superhuman-x3",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/regression.cjs tests/athlete.cjs tests/calisthenics-family.cjs tests/ux.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "serve": "python3 -m http.server 8080",
+    "test:athlete": "node --test tests/athlete.cjs",
+    "test:athlete:browser": "node tests/athlete-browser.cjs",
+    "test:legacy": "npm --prefix tests test"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

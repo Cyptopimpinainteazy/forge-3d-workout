@@ -1,0 +1,124 @@
+/* Original FORGE calisthenics catalog and local generator. No third-party program data. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CaliEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
+'use strict';
+const rows=[
+ ['Wall push-up','chest',['triceps','front-delts'],'floor',0,'push','reps',10,'Use a solid wall; lower with control.',['wrist','shoulder']],
+ ['Knee push-up','chest',['triceps','front-delts'],'floor',0,'push','reps',8,'Keep shoulders and hips moving together.',['wrist','shoulder']],
+ ['Push-up','chest',['triceps','front-delts'],'floor',1,'push','reps',8,'Brace the trunk and control the lowering phase.',['wrist','shoulder']],
+ ['Close-grip push-up','triceps',['chest','front-delts'],'floor',2,'push','reps',6,'Keep elbows comfortable and wrists supported.',['wrist','elbow','shoulder']],
+ ['Pike push-up','front-delts',['triceps'],'floor',2,'push','reps',6,'Keep the movement slow; stop before shoulder discomfort.',['wrist','shoulder']],
+ ['Prone Y raise','rear-delts',['traps'],'floor',0,'pull','reps',10,'Lift the arms gently without arching the lower back.',['shoulder']],
+ ['Prone reverse fly','rear-delts',['traps'],'floor',0,'pull','reps',10,'Keep the neck neutral and lift within a comfortable range.',['shoulder']],
+ ['Prone lat sweep','lats',['rear-delts'],'floor',1,'pull','reps',10,'Sweep arms alongside the body slowly without shrugging.',['shoulder']],
+ ['Supported scapular pull','lats',['traps'],'bar',0,'pull','reps',6,'Use a stable rated bar and foot support; move through the shoulder blades.',['shoulder','elbow']],
+ ['Assisted pull-up','lats',['biceps'],'bar',1,'pull','reps',5,'Use foot assistance or a suitable band; lower under control.',['shoulder','elbow']],
+ ['Pull-up','lats',['biceps','forearms'],'bar',2,'pull','reps',5,'Use a secure bar; avoid swinging or rushing the descent.',['shoulder','elbow']],
+ ['Chin-up','biceps',['lats','forearms'],'bar',2,'pull','reps',5,'Use a comfortable grip and avoid momentum.',['shoulder','elbow','wrist']],
+ ['Ring row','lats',['biceps','rear-delts'],'rings',1,'pull','reps',8,'Set rings at a suitable height; adjust difficulty with foot position.',['shoulder','elbow']],
+ ['Ring push-up','chest',['triceps','front-delts'],'rings',2,'push','reps',6,'Use securely anchored rings and maintain a stable trunk.',['wrist','shoulder']],
+ ['Bodyweight squat','quads',['glutes','hamstrings'],'floor',0,'legs','reps',12,'Descend in a comfortable range with feet planted.',['knee','hip']],
+ ['Reverse lunge','quads',['glutes'],'floor',1,'legs','reps',8,'Alternate sides and keep balance.',['knee','hip']],
+ ['Split squat','quads',['glutes'],'floor',1,'legs','reps',8,'Use a stable stance; record total controlled repetitions.',['knee','hip']],
+ ['Glute bridge','glutes',['hamstrings'],'floor',0,'legs','reps',12,'Press through the feet and avoid excessive back arch.',['hip','lower-back']],
+ ['Single-leg bridge','glutes',['hamstrings'],'floor',2,'legs','reps',8,'Keep hips level; record total repetitions.',['hip','lower-back']],
+ ['Heel raise','calves',[],'floor',0,'legs','reps',15,'Rise and lower slowly; use a stable support as needed.',[]],
+ ['Dead bug','abs',['lower-back'],'floor',0,'core','reps',8,'Alternate limbs with a controlled trunk position.',['lower-back']],
+ ['Forearm plank','abs',['front-delts'],'floor',0,'core','hold',20,'Stop before the lower back sags; breathe normally.',['shoulder','lower-back']],
+ ['Side plank','abs',['side-delts'],'floor',1,'core','hold',15,'Use knee support if needed. Log the hold on one side.',['shoulder','lower-back']],
+ ['Hollow tuck hold','abs',[],'floor',1,'core','hold',15,'Keep a comfortable tucked posture and breathe.',['lower-back']],
+ ['Hollow body hold','abs',[],'floor',2,'core','hold',15,'Use a manageable lever and stop before losing control.',['lower-back']],
+ ['Bird dog','lower-back',['glutes','abs'],'floor',0,'core','reps',8,'Alternate limbs without rotating the trunk.',['lower-back','wrist']],
+ ['Supported hang','forearms',['lats'],'bar',0,'pull','hold',15,'Grip a rated bar with feet supported as needed.',['shoulder','elbow']],
+ ['Tuck knee raise','abs',['forearms'],'bar',1,'core','reps',6,'Start from a stable hang; avoid swinging.',['shoulder','lower-back']],
+ ['Hanging leg raise','abs',['forearms'],'bar',2,'core','reps',5,'Use only the controlled range you can manage.',['shoulder','lower-back']],
+ ['Parallel bar support','triceps',['front-delts'],'parallel',1,'push','hold',15,'Use firmly anchored bars, with feet supported if needed.',['shoulder','wrist','elbow']],
+ ['Assisted dip','triceps',['chest'],'parallel',1,'push','reps',6,'Use foot support and a comfortable shoulder range.',['shoulder','elbow']],
+ ['Parallel bar dip','triceps',['chest'],'parallel',2,'push','reps',5,'Control the descent and keep the range comfortable.',['shoulder','elbow']],
+ ['Seated tuck lift','abs',['triceps'],'parallel',1,'core','hold',10,'Use supports with feet close to the ground.',['wrist','shoulder']],
+ ['Tuck L-sit','abs',['triceps'],'parallel',2,'core','hold',10,'Keep a manageable tuck; stop when support becomes unstable.',['wrist','shoulder']],
+ ['L-sit','abs',['triceps'],'parallel',2,'core','hold',8,'Advanced goal; work within a controlled supported range.',['wrist','shoulder']],
+ ['Easy marching','quads',['calves'],'floor',0,'warmup','timed',30,'March comfortably and gradually increase your range.',[]],
+ ['Arm circles','front-delts',['rear-delts'],'floor',0,'warmup','timed',20,'Use small comfortable circles; slowly change direction.',['shoulder']],
+ ['Ankle rocks','calves',[],'floor',0,'warmup','timed',25,'Gently shift forward and back using a stable support.',[]],
+ ['Hip hinge rehearsal','hamstrings',['glutes'],'floor',0,'warmup','timed',25,'Practice a gentle unloaded hip hinge.',['hip','lower-back']],
+ ['Easy squat rehearsal','quads',['glutes'],'floor',0,'warmup','timed',25,'Use a comfortable depth and slow pace.',['knee','hip']],
+ ['Shoulder blade glide','traps',['rear-delts'],'floor',0,'warmup','timed',20,'Move shoulder blades gently without forcing range.',['shoulder']],
+ ['Calf stretch','calves',[],'floor',0,'mobility','hold',25,'Use a stable wall; gentle stretch only, then switch sides.',[]],
+ ['Seated hamstring stretch','hamstrings',[],'floor',0,'mobility','hold',25,'Keep the stretch gentle with a soft knee; do not force range.',['lower-back','hip']],
+ ['Half-kneeling hip stretch','glutes',['quads'],'floor',0,'mobility','hold',25,'Use padding and a gentle comfortable position; switch sides.',['knee','hip']],
+ ['Standing chest stretch','chest',['front-delts'],'floor',0,'mobility','hold',20,'Use a gentle wall-supported stretch and avoid shoulder pain.',['shoulder']],
+ ['Gentle upper-back reach','traps',['lats'],'floor',0,'mobility','hold',20,'Reach comfortably and breathe normally.',['shoulder','lower-back']],
+ ['Controlled step jacks','quads',['calves','side-delts'],'floor',0,'interval','timed',30,'Step side to side at a manageable pace.',['knee','shoulder']],
+ ['Standing alternating knee lift','abs',['quads'],'floor',0,'interval','timed',30,'Alternate knees at a comfortable pace without rushing.',['hip','knee']],
+ ['Timed bodyweight squat','quads',['glutes'],'floor',1,'interval','timed',25,'Prioritize controlled repetitions rather than speed.',['knee','hip']],
+ ['Elevated mountain climber','abs',['front-delts','quads'],'floor',1,'interval','timed',20,'Use a secure fixed wall or surface, moving one knee at a time.',['wrist','shoulder','hip']],
+ ['Shadow boxing footwork','side-delts',['abs','calves'],'floor',1,'interval','timed',30,'Keep the pace moderate and your stance stable.',['shoulder','knee']],
+ ['Timed plank shoulder taps','abs',['front-delts'],'floor',2,'interval','timed',20,'Move slowly; use knee support as needed.',['shoulder','wrist','lower-back']],
+
+].map(([name,m,sec,equipment,level,category,mode,target,cue,tags])=>({id:'cali-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),name,m,sec,equipment,level,category,mode,target,cue,tags,eq:'bodyweight',c:true,labOnly:true}));
+const byId=id=>rows.find(x=>x.id===id);
+const levels=['Foundation','Intermediate','Advanced'];
+const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars'};
+const unit=(id)=>byId(id)?.mode!=='reps'?'sec':'reps';
+function allowed(e,opts){return e.level<=opts.level&&opts.equipment.includes(e.equipment)&&!e.tags.some(t=>(opts.inj||[]).includes(t))&&![e.m,...e.sec].some(m=>(opts.exclude||[]).includes(m));}
+function step(id,sets,target,rest){const e=byId(id);if(!e)throw Error('Unknown exercise');return {id,sets:Number(sets),target:Number(target),rest:Number(rest)};}
+function validStep(s){return s&&!!byId(s.id)&&Number.isInteger(s.sets)&&s.sets>=1&&s.sets<=6&&Number.isInteger(s.target)&&s.target>=1&&s.target<=(byId(s.id).mode!=='reps'?180:60)&&Number.isInteger(s.rest)&&s.rest>=15&&s.rest<=300;}
+function minutes(items){return Math.ceil(items.reduce((sum,s)=>sum+s.sets*((byId(s.id)?.mode!=='reps'?s.target:s.target*3)+s.rest),0)/60);}
+function generate(opts){
+ const {level,focus,duration,equipment}=opts;if(!Number.isInteger(level)||level<0||level>2||!['full','push','pull','legs','core','interval','warmup','mobility'].includes(focus)||!Number.isInteger(duration)||duration<5||duration>60||!Array.isArray(equipment))throw Error('Invalid training preferences');
+ const pool=rows.filter(e=>allowed(e,opts));const cats=focus==='full'?['push','pull','legs','core']: [focus];let items=[],remaining=duration*60;
+ const count=level===0?2:level===1?3:3,rest=level===0?60:level===1?60:75;
+ const score=e=>e.level*2+((opts.favorites||[]).includes(e.id)?4:0)+Math.max(0,(opts.readiness?.[e.m]??1))*3;
+ for(let round=0;round<3;round++){for(const cat of cats){
+  const e=pool.filter(x=>x.category===cat&&!items.some(s=>s.id===x.id)).sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name))[0];if(!e)continue;
+  const cost=(e.mode!=='reps'?e.target:e.target*3)+rest;let sets=Math.min(count,Math.floor(remaining/cost));if(sets<1)continue;
+  items.push(step(e.id,sets,e.target,rest));remaining-=sets*cost;if(items.length>=8)break;
+ }if(remaining<60||items.length>=8)break;}
+ return {name:levels[level]+' '+(focus==='full'?'full body':focus)+' session',items};
+}
+const routine=(name,level,description,spec)=>({name,level,description,items:spec.map(([n,sets,target,rest])=>step(rows.find(e=>e.name===n).id,sets,target,rest))});
+const programs=[
+ routine('Foundation reset',0,'Floor-only controlled full-body basics.',[['Wall push-up',2,10,60],['Prone Y raise',2,8,60],['Bodyweight squat',2,10,60],['Dead bug',2,8,45]]),
+ routine('Core control',0,'Low-equipment trunk control and isometric work.',[['Dead bug',2,8,45],['Forearm plank',2,20,60],['Bird dog',2,8,45],['Glute bridge',2,12,45]]),
+ routine('Push strength',1,'Upper-body push work with dip-bar support.',[['Push-up',3,8,60],['Assisted dip',2,6,75],['Parallel bar support',2,15,60]]),
+ routine('Bar fundamentals',1,'Grip and back development using a rated bar.',[['Supported hang',2,15,60],['Supported scapular pull',2,6,60],['Assisted pull-up',3,5,90],['Tuck knee raise',2,6,60]]),
+ routine('Leg engine',1,'Unweighted leg strength and balance.',[['Bodyweight squat',3,12,60],['Reverse lunge',2,8,60],['Glute bridge',3,12,60],['Heel raise',2,15,45]]),
+ routine('Ring control',2,'Controlled ring push and pull work.',[['Ring row',3,8,75],['Ring push-up',3,6,75],['Hollow body hold',2,15,60]]),
+ routine('Vertical power',2,'Advanced pull and push strength, no momentum work.',[['Pull-up',3,5,90],['Pike push-up',3,6,75],['Parallel bar dip',3,5,90]]),
+ routine('L-sit foundations',2,'Supported core compression and hold practice.',[['Seated tuck lift',2,10,60],['Tuck L-sit',3,10,60],['Hollow body hold',2,15,60]]),
+ routine('Warm-up sequence',0,'Easy dynamic movement before training.',[['Easy marching',1,30,15],['Arm circles',1,20,15],['Ankle rocks',1,25,15],['Hip hinge rehearsal',1,25,15],['Easy squat rehearsal',1,25,15]]),
+ routine('Mobility wind-down',0,'Gentle stretches and comfortable breathing.',[['Calf stretch',2,25,15],['Seated hamstring stretch',2,25,15],['Half-kneeling hip stretch',2,25,15],['Standing chest stretch',2,20,15]]),
+ routine('Timed conditioning circuit',0,'Manageable work intervals followed by recovery.',[['Controlled step jacks',3,30,30],['Standing alternating knee lift',3,30,30],['Easy marching',2,30,30]]),
+ routine('Timed bodyweight circuit',1,'Controlled alternating work and recovery intervals.',[['Easy marching',1,30,15],['Timed bodyweight squat',3,25,45],['Elevated mountain climber',3,20,45],['Shadow boxing footwork',3,30,45],['Gentle upper-back reach',1,20,15]])
+];
+const skills=[
+ {name:'Push-up',ids:['Wall push-up','Knee push-up','Push-up','Close-grip push-up'],goals:[12,10,12,8]},
+ {name:'Pull-up',ids:['Supported scapular pull','Assisted pull-up','Pull-up','Chin-up'],goals:[10,8,8,8]},
+ {name:'Dip',ids:['Parallel bar support','Assisted dip','Parallel bar dip'],goals:[25,8,8]},
+ {name:'L-sit',ids:['Forearm plank','Hollow tuck hold','Seated tuck lift','Tuck L-sit','L-sit'],goals:[30,25,15,20,15]},
+ {name:'Single-leg control',ids:['Bodyweight squat','Reverse lunge','Split squat','Single-leg bridge'],goals:[15,12,12,12]}
+].map(g=>({...g,ids:g.ids.map(n=>rows.find(e=>e.name===n).id)}));
+function stats(sessions){
+ const best={},exercises={},muscles={},days={},seen=new Set();let count=0,sets=0,reps=0,seconds=0,warmSeconds=0,mobilitySeconds=0;
+ for(const s of sessions||[]){if(!s||s.source!=='calisthenics'||seen.has(s.id))continue;seen.add(s.id);let worked=false;
+ for(const it of s.items||[]){const e=byId(it.exId);if(!e)continue;for(const r of it.rows||[]){if(!['work','warm'].includes(r.type)||r.done===false)continue;const n=e.mode!=='reps'?r.seconds:r.reps;if(!Number.isInteger(n)||n<=0)continue;worked=true;if(e.category==='warmup'){warmSeconds+=n;continue;}if(e.category==='mobility'){mobilitySeconds+=n;continue;}sets++;if(e.mode!=='reps')seconds+=n;else reps+=n;best[e.id]=Math.max(best[e.id]||0,n);exercises[e.id]=(exercises[e.id]||0)+1;muscles[e.m]=(muscles[e.m]||0)+1;}}
+ if(worked){count++;const date=new Date(s.startedAt);if(!isNaN(date))days[dateKey(date)]=(days[dateKey(date)]||0)+1;}}
+ return {count,sets,reps,seconds,warmSeconds,mobilitySeconds,best,exercises,muscles,days};
+}
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const text=v=>typeof v==='string'&&v.length>0&&v.length<=100;
+const validRoutine=r=>r&&text(r.name)&&Array.isArray(r.items)&&r.items.length>0&&r.items.length<=20&&r.items.every(validStep);
+const defaults=()=>({version:1,routines:[],schedule:[],active:null,favorites:[]});
+function validData(data){
+ const dt=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));
+ return data&&data.version===1&&Array.isArray(data.routines)&&data.routines.length<=100&&data.routines.every(r=>r&&text(r.id)&&validRoutine(r))&&new Set(data.routines.map(r=>r.id)).size===data.routines.length&&Array.isArray(data.schedule)&&data.schedule.length<=365&&data.schedule.every(r=>r&&text(r.id)&&dt(r.date)&&validRoutine(r))&&new Set(data.schedule.map(r=>r.id)).size===data.schedule.length&&Array.isArray(data.favorites)&&data.favorites.every(id=>!!byId(id))&&(data.active===null||validActive(data.active));
+}
+function validActive(a){return a&&text(a.id)&&validRoutine(a)&&Number.isFinite(a.startedAt)&&a.startedAt>0&&Array.isArray(a.records)&&a.records.length<=120&&new Set(a.records.map(r=>r?.index+':'+r?.set)).size===a.records.length&&a.records.every(r=>r&&Number.isInteger(r.index)&&r.index>=0&&r.index<a.items.length&&Number.isInteger(r.set)&&r.set>=0&&r.set<a.items[r.index].sets&&Number.isInteger(r.value)&&r.value>0&&r.value<=(byId(a.items[r.index].id).mode!=='reps'?180:60)&&['easy','ideal','hard'].includes(r.effort)&&Number.isFinite(r.ts));}
+function nextSet(a){for(let index=0;index<a.items.length;index++)for(let set=0;set<a.items[index].sets;set++)if(!a.records.some(r=>r.index===index&&r.set===set))return {index,set,...a.items[index]};return null;}
+function session(a,gymId,now=Date.now()){
+ if(!validActive(a))throw Error('Invalid guided session');
+ const items=a.items.map((s,index)=>{const e=byId(s.id);return {exId:e.id,name:e.name,m:e.m,sec:e.sec,rows:a.records.filter(r=>r.index===index).map(r=>({type:['warmup','mobility'].includes(e.category)?'warm':'work',w:0,reps:e.mode!=='reps'?1:r.value,...(e.mode!=='reps'?{seconds:r.value}:{}),effort:r.effort,ts:r.ts,done:true}))};}).filter(it=>it.rows.length);
+ return {source:'calisthenics',complete:nextSet(a)===null,plannedSets:a.items.reduce((n,s)=>n+s.sets,0),completedSets:a.records.length,id:a.id,date:a.startedAt,startedAt:a.startedAt,endedAt:now,dayName:a.name,gymId,deload:false,light:false,items};
+}
+return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey};
+});

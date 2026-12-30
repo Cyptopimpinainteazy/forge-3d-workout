@@ -1,0 +1,5 @@
+const CACHE='forge-shell-4.0-unified-r1';
+const SHELL=['./index.html','./forge.css','./anatomy.js','./anatomy.js?v=5','./ux-engine.js?v=1','./cockpit.js?v=6','./calisthenics-engine.js?v=2','./calisthenics.js?v=2','./calisthenics.css?v=2','./family-engine.js?v=2','./family.js?v=2','./manifest.webmanifest','./icon.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('forge-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;if(e.request.mode==='navigate'&&(/\/(index\.html)?$/.test(new URL(e.request.url).pathname)&&!new URL(e.request.url).pathname.includes('/legacy/')))e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});

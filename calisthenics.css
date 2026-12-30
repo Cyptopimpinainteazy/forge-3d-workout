@@ -1,0 +1,70 @@
+/* FORGE Calisthenics Lab */
+#caliRoot{display:grid;gap:16px;margin-bottom:20px}
+.cali-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.cali-tabs button{flex:1;min-width:115px;padding:12px 8px;font-weight:700}
+.cali-tabs button[aria-pressed=true]{background:#ff73251c;color:#ff9d63;border-color:#f47c3f}
+.cali-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px}
+.cali-editor{display:grid;gap:12px}
+.cali-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cali-fields label,.cali-field{display:grid;gap:6px;color:var(--text);font-size:14px}
+.cali-field input,.cali-field select,.cali-fields input,.cali-fields select{width:100%;min-height:42px}
+.cali-equip{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0;border:none}
+.cali-equip legend{font-weight:700;margin-bottom:8px}
+.cali-equip label{display:flex;gap:7px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.cali-equip input{accent-color:#ff7c36;margin:0}
+.cali-list{display:grid;gap:10px}
+.cali-routine{display:grid;gap:8px;background:#101315;border:1px solid #34383b;padding:14px;border-radius:10px}
+.cali-routine h3,.cali-routine p{margin:0}
+.cali-actions{display:flex;flex-wrap:wrap;gap:7px}
+.cali-actions button{min-height:40px}
+.cali-step{border:1px solid #363b3d;border-radius:8px;background:#141719;padding:12px;display:grid;gap:10px}
+.cali-step .cali-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cali-step h3{margin:0;font-size:16px}
+.cali-step-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cali-step-header .cali-actions{flex-wrap:nowrap}
+.cali-step-header button{min-width:31px;min-height:31px;padding:5px}
+.cali-status{min-height:1.4em;color:#ffad77;margin:0;font-size:14px}
+.cali-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cali-calendar .weekday{font-size:12px;color:#9aa5aa;padding:8px 0}
+.cali-calendar button{min-width:0;min-height:52px;padding:4px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:14px}
+.cali-calendar button[aria-current=date]{border-color:#ff963d}
+.cali-calendar button[aria-pressed=true]{background:#ff7b3038;border-color:#ff7b30}
+.cali-calendar .date-dot{width:6px;height:6px;border-radius:999px;background:#ff934c}
+.cali-calendar .date-dot.done{background:#54cb94}
+.cali-timer{display:grid;gap:12px;text-align:center}
+.cali-clock{font-variant-numeric:tabular-nums;font-size:clamp(56px,12vw,100px);line-height:1;font-weight:800;letter-spacing:-.05em;color:#ffe8d7}
+.cali-guided{background:radial-gradient(ellipse at 50% 0%,#ff7a251a,transparent 70%),#121517;border-color:#75503b}
+.cali-guide-mode{color:#ffad77;text-transform:uppercase;letter-spacing:.1em;font-size:14px;font-weight:800}
+#caliActual{font-size:24px;font-weight:700;text-align:center;width:100%}
+.cali-analytics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.cali-stat{background:#15191b;border:1px solid #373e41;border-radius:9px;padding:12px;min-width:0}
+.cali-stat strong{display:block;color:#f3f5f5;font-size:clamp(21px,4vw,33px);overflow-wrap:anywhere;line-height:1.1}
+.cali-stat span{font-size:13px;color:#c2c8cb}
+.cali-skill{padding:12px 0;border-bottom:1px solid #323638}
+.cali-skill:last-child{border-bottom:0}
+.cali-skill ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.cali-skill li{display:flex;justify-content:space-between;gap:10px;padding:8px;background:#111415;border-radius:6px;align-items:center}
+.cali-skill .achieved{color:#70d6a6}
+.cali-skill .next{color:#ffa76e}
+.cali-bar{height:7px;background:#303638;border-radius:999px;overflow:hidden}
+.cali-bar i{display:block;height:100%;background:#ff863b;border-radius:999px}
+.cali-row-stat{display:grid;gap:5px;margin:12px 0}
+.cali-row-stat .row{justify-content:space-between}
+@media(max-width:850px){.cali-grid{grid-template-columns:1fr}.cali-analytics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cali-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cali-tabs button{min-width:0}.cali-fields label{min-width:0}.cali-step-header{flex-wrap:wrap}.cali-calendar button{min-height:45px;font-size:12px}.cali-routine{padding:12px}}
+.family-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:14px}
+#familyHost{margin-top:18px;display:grid;gap:14px}
+#familyHost textarea{width:100%;resize:vertical}
+.family-ranking{display:grid;gap:8px;margin:14px 0}
+.family-rank{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px;background:#101416;border:1px solid #3a4043;border-radius:9px}
+.family-position{font-variant-numeric:tabular-nums;color:#ff9a5e;font-size:22px}
+.family-rank p{margin:4px 0 0}
+.family-rank>strong:last-of-type{color:#ffba83}
+.family-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.family-badge{background:#111416;border:1px solid #343a3d;border-radius:8px;padding:12px;display:grid;gap:6px}
+.family-badge.earned{border-color:#629a78;color:#94e1b3;background:#14251e}
+.family-badge progress{width:100%;accent-color:#ff8144;height:9px}
+.family-badge.earned progress{accent-color:#67d492}
+#familyHost [aria-pressed=true]{border-color:#ff803a;color:#ffad72;background:#ff803a18}
+@media(max-width:800px){.family-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.family-rank{grid-template-columns:24px minmax(0,1fr) auto;gap:5px}.family-rank button{grid-column:3}.family-rewards{grid-template-columns:1fr}}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "data": {
+    "forge3d.state.v1": "{\"profile\":{\"goal\":\"strength\"},\"sessions\":[{\"id\":\"legacy-001\",\"startedAt\":1767052800000,\"date\":1767052800000,\"dayName\":\"Upper\",\"gymId\":\"home\",\"items\":[{\"exId\":\"barbell-bench-press\",\"name\":\"Barbell Bench Press\",\"m\":\"chest\",\"sec\":[\"triceps\"],\"rows\":[{\"type\":\"work\",\"w\":60,\"reps\":8,\"effort\":\"ideal\",\"ts\":1767052800000}]}]}],\"plan\":null,\"active\":null}",
+    "forge.recovery.v1": "{\"2026-12-29\":{\"sleep\":8,\"energy\":4,\"soreness\":2,\"stress\":2}}",
+    "forge.nutrition.v1": "{\"days\":{\"2026-12-29\":[{\"meal\":\"Example\",\"kcal\":320,\"protein\":20,\"carbs\":40,\"fat\":8,\"water\":250}]},\"targets\":{}}",
+    "forge.body.v1": "[{\"date\":\"2026-12-29\",\"weight\":80,\"arm\":32}]"
+  }
+}
