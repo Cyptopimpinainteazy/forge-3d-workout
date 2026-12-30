@@ -193,7 +193,29 @@ const media={
  'cali-bench-dip':['bench-dip.mp4'],
  'cali-assisted-dip':['assisted-dip.mp4'],
  'cali-parallel-bar-dip':['parallel-bar-dip.mp4'],
- 'cali-parallel-bar-support':['parallel-bar-support.mp4']
+ 'cali-parallel-bar-support':['parallel-bar-support.mp4'],
+ 'cali-prone-y-raise':['prone-y-raise.mp4'],
+ 'cali-prone-reverse-fly':['prone-reverse-fly.mp4'],
+ 'cali-prone-lat-sweep':['prone-lat-sweep.mp4'],
+ 'cali-supported-scapular-pull':['supported-scapular-pull.mp4'],
+ 'cali-assisted-pull-up':['assisted-pullup.mp4'],
+ 'cali-pull-up':['pullup.mp4'],
+ 'cali-chin-up':['chinup.mp4'],
+ 'cali-ring-row':['ring-row.mp4'],
+ 'cali-supported-hang':['supported-hang.mp4'],
+ 'cali-inverted-row':['inverted-row.mp4'],
+ 'cali-negative-pull-up':['negative-pullup.mp4'],
+ 'cali-bodyweight-squat':['bodyweight-squat.mp4'],
+ 'cali-split-squat':['split-squat.mp4'],
+ 'cali-glute-bridge':['glute-bridge.mp4'],
+ 'cali-single-leg-bridge':['single-leg-bridge.mp4'],
+ 'cali-nordic-hamstring-curl':['nordic-hamstring.mp4'],
+ 'cali-glute-kickback':['glute-kickback.mp4'],
+ 'cali-pistol-squat-progression':['pistol-progression.mp4'],
+ 'cali-side-lunge':['side-lunge.mp4'],
+ 'cali-step-up':['step-up.mp4'],
+ 'cali-wall-sit':['wall-sit.mp4'],
+ 'cali-single-leg-heel-raise':['single-leg-heel-raise.mp4']
 };
 const videos=id=>(media[id]||[]).slice();
 return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};

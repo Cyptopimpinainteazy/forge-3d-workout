@@ -2,7 +2,7 @@
 
 Tick an exercise once its clip is filmed and linked in calisthenics-engine.js (the `media` table).
 
-Done: 23 of 80.
+Done: 45 of 80.
 
 ## Push (15/15)
 
@@ -22,35 +22,35 @@ Done: 23 of 80.
 - [x] Hindu push-up — hindu-pushup.mp4
 - [x] Bench dip — bench-dip.mp4
 
-## Pull (0/11)
+## Pull (11/11)
 
-- [ ] Prone Y raise
-- [ ] Prone reverse fly
-- [ ] Prone lat sweep
-- [ ] Supported scapular pull
-- [ ] Assisted pull-up
-- [ ] Pull-up
-- [ ] Chin-up
-- [ ] Ring row
-- [ ] Supported hang
-- [ ] Inverted row
-- [ ] Negative pull-up
+- [x] Prone Y raise — prone-y-raise.mp4
+- [x] Prone reverse fly — prone-reverse-fly.mp4
+- [x] Prone lat sweep — prone-lat-sweep.mp4
+- [x] Supported scapular pull — supported-scapular-pull.mp4
+- [x] Assisted pull-up — assisted-pullup.mp4
+- [x] Pull-up — pullup.mp4
+- [x] Chin-up — chinup.mp4
+- [x] Ring row — ring-row.mp4
+- [x] Supported hang — supported-hang.mp4
+- [x] Inverted row — inverted-row.mp4
+- [x] Negative pull-up — negative-pullup.mp4
 
-## Legs (2/13)
+## Legs (13/13)
 
-- [ ] Bodyweight squat
+- [x] Bodyweight squat — bodyweight-squat.mp4
 - [x] Reverse lunge — lunges.mp4, couple-lunges.mp4
-- [ ] Split squat
-- [ ] Glute bridge
-- [ ] Single-leg bridge
+- [x] Split squat — split-squat.mp4
+- [x] Glute bridge — glute-bridge.mp4
+- [x] Single-leg bridge — single-leg-bridge.mp4
 - [x] Heel raise — calf.mp4
-- [ ] Nordic hamstring curl
-- [ ] Glute kickback
-- [ ] Pistol squat progression
-- [ ] Side lunge
-- [ ] Step-up
-- [ ] Wall sit
-- [ ] Single-leg heel raise
+- [x] Nordic hamstring curl — nordic-hamstring.mp4
+- [x] Glute kickback — glute-kickback.mp4
+- [x] Pistol squat progression — pistol-progression.mp4
+- [x] Side lunge — side-lunge.mp4
+- [x] Step-up — step-up.mp4
+- [x] Wall sit — wall-sit.mp4
+- [x] Single-leg heel raise — single-leg-heel-raise.mp4
 
 ## Core (0/14)
 
