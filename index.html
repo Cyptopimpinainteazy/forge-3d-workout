@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FORGE 3D — Workout Coach</title>
+<title>FORGE 4.0 — Project Superhuman X3</title>
 <meta name="claude:search" content="FORGE 3D is a workout planner and logger with a clickable 3D body whose muscles light up by recovery state. It generates split-based weekly routines, estimates one-rep max for progressive overload, adapts to set effort ratings, schedules deloads, and manages gym equipment and plate inventories. Other names: lifting tracker, strength log, gym workout app.">
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 :root{--bg:#0b0e14;--panel:#141a24;--line:#243042;--text:#e8edf5;--mute:#8a96aa;--acc:#ff5a36;--ok:#3ddc84;--warn:#ffc857;--bad:#ff4d4d;--idle:#3a4456}
 *{box-sizing:border-box}
@@ -59,61 +57,89 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 .sec{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 canvas#chart{width:100%;height:260px;display:block;background:#0e1420;border-radius:10px;border:1px solid var(--line)}
 pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;background:#0e1420;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+
+:root{--bg:#0b0d10;--panel:#15191f;--line:#303640;--text:#f4f5f7;--mute:#aab3c0;--acc:#ff813d}
+body{font-size:15px;background:radial-gradient(ellipse at top right,#24201d,transparent 45%),var(--bg)}
+header{position:sticky;top:0;z-index:20;background:#101318f5;padding:14px 24px;backdrop-filter:blur(12px)}
+.brand{font-size:21px;letter-spacing:.08em}.brand small{display:block;font-size:9px;color:var(--mute);letter-spacing:.18em}
+main{max-width:1320px;padding:24px}.card{padding:20px;border-radius:18px;box-shadow:0 8px 24px #0002}.grid2{gap:20px}
+button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#16100c}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#nav button{background:transparent;border-color:transparent}#nav button.on{background:#ff813d20;color:var(--acc);outline:none;border-color:#ff813d55}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#20252c,#211a17)}
+.hero h1{font-size:clamp(24px,4vw,38px);margin:4px 0}.eyebrow{color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.17em}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.metric strong{display:block;font-size:25px;color:var(--acc)}
+#viewer{height:460px;background:radial-gradient(ellipse,#29303a,#101318 70%)}.item{background:#101318;border-radius:12px;padding:14px}.set.done{background:#183126}.card canvas{max-width:100%}.card{overflow-wrap:anywhere}#sessionCard .pri{font-weight:800}#status{font-size:12px}.set input{min-width:0}.set button{min-height:36px}
+@media(max-width:700px){header{padding:12px 16px}main{padding:12px 12px 90px}#nav{position:fixed;bottom:0;left:0;right:0;background:#14181f;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px max(8px,env(safe-area-inset-bottom));gap:3px;border-top:1px solid var(--line)}#nav button{padding:8px 2px;font-size:12px}.hero{padding:16px}.metric{padding:10px}.metric strong{font-size:20px}#viewer{height:340px}.card{padding:14px}.grid2>div{min-width:0}#v-today .grid2>div:nth-child(2){grid-row:1}.set{gap:3px}.set input{padding:4px}.eff button{padding:3px}.hero button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="forge.css">
+<script src="anatomy.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141414"></head>
 <body>
-<header>
-  <div class="brand">FORGE 3D</div>
-  <nav class="row" id="nav">
-    <button class="on" data-v="today">Today</button>
-    <button data-v="plan">Plan</button>
-    <button data-v="progress">Progress</button>
-    <button data-v="gyms">Gyms</button>
-    <button data-v="log">Log</button>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.0</span><small>PROJECT SUPERHUMAN X3</small></span></div>
+  <nav id="nav" aria-label="Primary navigation">
+    <button class="on" data-v="today" aria-current="page"><span aria-hidden="true">◈</span>Command<span class="nav-extra"> Center</span></button>
+    <button data-v="training"><span aria-hidden="true">▰</span>Training</button>
+    <button data-v="recovery"><span aria-hidden="true">✚</span>Recovery</button>
+    <button data-v="progress"><span aria-hidden="true">↗</span>Evolution</button>
+    <button data-v="arena"><span aria-hidden="true">⬡</span>Arena</button>
   </nav>
-  <div class="mute small" id="status" style="margin-left:auto"></div>
+  <div class="header-right"><span class="status-light" aria-hidden="true"></span><span id="status" role="status" aria-live="polite">Initializing</span></div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 <div id="banner" class="banner" hidden></div>
 
-<!-- TODAY -->
-<section class="view on" id="v-today">
-  <div class="grid2">
-    <div>
-      <div id="viewer"></div>
-      <div class="row" style="margin-top:8px">
-        <button id="viewFront" class="on sm">Front</button>
-        <button id="viewBack" class="sm">Back</button>
-        <span class="mute small">Drag to orbit · click a muscle · pulsing = active in this session</span>
-      </div>
-      <div class="legend" style="margin-top:8px">
-        <span><i class="dot" style="background:var(--ok)"></i>Recovered</span>
-        <span><i class="dot" style="background:var(--warn)"></i>Recovering</span>
-        <span><i class="dot" style="background:var(--bad)"></i>Fatigued</span>
-        <span><i class="dot" style="background:var(--idle)"></i>Not trained (7d)</span>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <h3 id="mName">Select a muscle</h3>
-        <div id="mInfo" class="mute small">Click any muscle on the model for its recovery state and recent work.</div>
-      </div>
-      <div class="card">
-        <h3>Readiness by muscle</h3>
-        <div id="readyList" class="small"></div>
-      </div>
+<!-- COMMAND CENTER -->
+<section class="view on" id="v-today" aria-labelledby="commandTitle">
+  <div class="screen-heading"><div><p class="eyebrow">HUMAN PERFORMANCE SYSTEM</p><h1 id="commandTitle">Command Center<span class="accent">.</span></h1><p class="mute">Your training, recovery and progress in one place.</p></div><span id="todayDate" class="date-chip"></span></div>
+  <div class="metrics">
+    <article class="metric"><span class="metric-icon">✚</span><span class="mute small">Estimated readiness</span><strong id="metricReady">—</strong><span class="metric-caption">Logged muscle workload</span></article>
+    <article class="metric"><span class="metric-icon">⬡</span><span class="mute small">Training level</span><strong id="metricLevel">1</strong><span class="metric-caption" id="commandXp">0 XP recorded</span></article>
+    <article class="metric"><span class="metric-icon">↗</span><span class="mute small">Day streak</span><strong id="metricStreak">0</strong><span class="metric-caption" id="commandSessions">0 sessions logged</span></article>
+  </div>
+  <div class="command-grid">
+    <div id="commandAnatomy">
+      <article class="card anatomy-card" id="anatomyCard">
+        <div class="panel-head"><div><p class="sec">MUSCLE INTELLIGENCE</p><h2>Performance anatomy</h2></div><div class="model-tag"><span class="status-light"></span> Interactive 3D</div></div>
+        <div id="viewer" aria-label="Interactive schematic 3D human muscle model"><div class="viewer-corner">X3 / ANATOMY</div><div class="viewer-crosshair" aria-hidden="true">+</div></div>
+        <div class="model-controls"><div class="row"><button id="viewFront" class="on sm" aria-pressed="true">Front</button><button id="viewBack" class="sm" aria-pressed="false">Back</button><button id="zoomOut" class="sm" aria-label="Zoom out">−</button><button id="zoomIn" class="sm" aria-label="Zoom in">+</button></div><label class="f muscle-select">Inspect muscle <select id="muscleSelect" aria-label="Inspect muscle"></select></label></div>
+        <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Recovered</span><span><i class="dot" style="background:var(--warn)"></i>Recovering</span><span><i class="dot" style="background:var(--bad)"></i>Fatigued</span><span><i class="dot" style="background:var(--idle)"></i>No recent data</span></div>
+        <div class="muscle-detail"><h3 id="mName">Select a muscle</h3><div id="mInfo" class="mute small">Drag to rotate. Select a muscle on the model or use the selector.</div></div>
+      </article>
     </div>
-    <div>
-      <div class="card" id="sessionCard"></div>
-      <div class="card">
-        <h3>Streak &amp; XP</h3>
-        <div id="gamify" class="mute small"></div>
-      </div>
+    <div class="command-side">
+      <article class="card mission-card"><p class="sec">DAILY OBJECTIVE</p><h2 id="missionText">Build your first training plan.</h2><p class="mute" id="missionDetail">Set your goals and equipment to unlock a personalized training week.</p><button class="pri wide" id="missionBtn">Create training plan <span aria-hidden="true">↗</span></button><div class="mini-objectives" id="dailyObjectives"></div></article>
+      <article class="card check-card"><div class="panel-head"><div><p class="sec">RECOVERY LAB</p><h2>Daily check-in</h2></div><span class="model-tag" id="checkTag">Not logged</span></div><p class="mute" id="checkSummary">Record sleep, energy, soreness and stress.</p><button class="wide" data-go="recovery">Open recovery</button></article>
+      <article class="card intelligence-card"><div id="forgeCoachPanel" aria-live="polite"></div></article>
     </div>
   </div>
+  <div class="utility-bar"><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button></div>
+</section>
+<!-- TRAINING -->
+<section class="view" id="v-training" aria-labelledby="trainingTitle">
+  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
+  <div class="training-grid">
+    <div><div class="card" id="sessionCard"></div><div class="card" id="trainingPlanPrompt"><h3>Training plan</h3><p class="mute">Configure a split, goals and available equipment.</p><button class="pri" data-go="plan">Open planner</button></div></div>
+    <div><article class="card demo-card"><p class="sec">MOVEMENT STUDIO</p><h2>Exercise demonstrations</h2><p class="mute small">Animated movement references, not individualized form instructions.</p><label class="f">Movement<select id="demoMove"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Biceps curl</option><option value="hinge">Hip hinge</option><option value="press">Overhead press</option><option value="row">Bent-over row</option></select></label><canvas id="demoCanvas" width="440" height="280" aria-label="Animated movement schematic"></canvas><div class="row"><button id="demoPlay" class="pri">Play demo</button><button id="demoReset">Reset</button><label class="f demo-speed">Speed<select id="demoSpeed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label></div><p id="demoCue" class="mute small"></p></article><div id="visionHost"></div></div>
+  </div>
+</section>
+<!-- RECOVERY -->
+<section class="view" id="v-recovery" aria-labelledby="recoveryTitle">
+ <div class="screen-heading"><div><p class="eyebrow">RECOVERY &amp; FATIGUE</p><h1 id="recoveryTitle">Recovery<span class="accent">.</span></h1><p class="mute">Estimated workload and your own check-in. Not a medical assessment.</p></div></div>
+ <div class="command-grid"><div id="recoveryAnatomy"></div><div><article class="card recovery-card"><form id="recoveryForm" style="margin:12px 0;display:grid;gap:8px"><b>RECOVERY LAB</b><label>Sleep (hours) <input name="sleep" type="number" min="0" max="24" step="0.5" required></label><label>Energy (1 low – 5 high) <input name="energy" type="number" min="1" max="5" required></label><label>Soreness (1 low – 5 high) <input name="soreness" type="number" min="1" max="5" required></label><label>Stress (1 low – 5 high) <input name="stress" type="number" min="1" max="5" required></label><button type="submit">Save daily check-in</button><p id="recoveryResult" aria-live="polite"></p></form></article><article class="card"><div class="panel-head"><h2>Muscle readiness</h2><span class="model-tag">7-day window</span></div><div id="readyList" class="small"></div></article></div></div>
+ <div id="nutritionHost"></div>
+</section>
+<!-- ARENA -->
+<section class="view" id="v-arena" aria-labelledby="arenaTitle">
+ <div class="screen-heading"><div><p class="eyebrow">MISSIONS &amp; PROGRESSION</p><h1 id="arenaTitle">Arena<span class="accent">.</span></h1><p class="mute">Build consistency. Earn progress through logged training.</p></div></div>
+ <div class="arena-top"><article class="card rank-card"><p class="sec">ATHLETE PROGRESSION</p><div class="rank-mark" aria-hidden="true">X3</div><div id="superhumanProgress" aria-live="polite"></div><div id="gamify" class="mute small"></div></article><article class="card"><p class="sec">ACHIEVEMENTS</p><h2>Skill tree</h2><div id="skillPanel" aria-live="polite"></div></article></div>
+ <article class="card arena-missions"><p class="sec">ACTIVE CHALLENGES</p><div id="arenaPanel"></div></article>
 </section>
 
 <!-- PLAN -->
-<section class="view" id="v-plan">
+<section class="view" id="v-plan"><div class="screen-heading"><div><p class="eyebrow">PROJECT SUPERHUMAN X3</p><h1>Training planner<span class="accent">.</span></h1><p class="mute">Build a week around your goals and equipment.</p></div><button data-go="training">Back to training</button></div>
   <div class="grid2">
     <div>
       <div class="card">
@@ -202,8 +228,8 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
   </div>
 </section>
 
-<!-- PROGRESS -->
-<section class="view" id="v-progress">
+<!-- EVOLUTION -->
+<section class="view" id="v-progress"><div class="screen-heading"><div><p class="eyebrow">PROJECT SUPERHUMAN X3</p><h1>Evolution<span class="accent">.</span></h1><p class="mute">Track strength, measurements and personal records.</p></div><button data-go="log">Session history</button></div>
   <div class="grid2">
     <div>
       <div class="card">
@@ -211,7 +237,7 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
           <h3>Estimated 1RM trend</h3>
           <select id="pgEx" style="width:auto"></select>
         </div>
-        <canvas id="chart" width="700" height="260"></canvas>
+        <canvas id="chart" width="700" height="260" aria-label="Estimated one-repetition maximum trend"></canvas>
         <div class="mute small" id="chartNote" style="margin-top:6px"></div>
       </div>
       <div class="card">
@@ -239,10 +265,11 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
       </div>
     </div>
   </div>
+<div id="strengthHost" class="card"><div id="strengthPanel" aria-live="polite"></div></div><div id="bodyHost"></div>
 </section>
 
 <!-- GYMS -->
-<section class="view" id="v-gyms">
+<section class="view" id="v-gyms"><div class="screen-heading"><div><p class="eyebrow">PROJECT SUPERHUMAN X3</p><h1>Equipment & gyms<span class="accent">.</span></h1><p class="mute">Manage equipment inventories and custom exercises.</p></div><button data-go="training">Back to training</button></div>
   <div class="grid2">
     <div>
       <div class="card">
@@ -301,7 +328,7 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
 </section>
 
 <!-- LOG -->
-<section class="view" id="v-log">
+<section class="view" id="v-log"><div class="screen-heading"><div><p class="eyebrow">PROJECT SUPERHUMAN X3</p><h1>History & backups<span class="accent">.</span></h1><p class="mute">Review sessions and manage your local data.</p></div><button data-go="today">Command Center</button></div>
   <div class="card">
     <h3>Session history</h3>
     <div id="logTable" class="small"></div>
@@ -315,6 +342,101 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
 </section>
 </main>
 
+<script id="backup-engine">
+const forgeKeys=['forge3d.state.v1','forge.recovery.v1','forge.nutrition.v1','forge.body.v1'];
+function forgeBackup(s){return {version:1,data:Object.fromEntries(forgeKeys.map(k=>[k,s.getItem(k)]).filter(([,v])=>v!==null))};}
+function forgeValidate(k,x){
+ const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v), num=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max, str=v=>typeof v==='string', arr=(v,f)=>Array.isArray(v)&&v.every(f), date=v=>str(v)&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)&&!isNaN(Date.parse(v)), fail=()=>{throw Error('Invalid backup data: '+k);};
+ const row=r=>obj(r)&&['warm','work','drop'].includes(r.type)&&num(r.w,0,100000)&&num(r.reps,0,100000);
+ const session=v=>obj(v)&&str(v.id)&&num(v.startedAt,0,8640000000000000)&&arr(v.items,i=>obj(i)&&str(i.exId)&&arr(i.rows,row));
+ const fields=['kcal','protein','carbs','fat','water'], macros=v=>obj(v)&&fields.every(f=>v[f]===undefined||num(v[f],0,100000));
+ if(k==='forge3d.state.v1'){
+  if(!obj(x)||!arr(x.sessions,session)||!obj(x.profile))fail();
+  const p=x.profile;for(const f of ['focus','exclude','inj','favs'])if(p[f]!==undefined&&!arr(p[f],str))fail();
+  for(const f of ['gyms','custom','bwLog'])if(p[f]!==undefined&&!arr(p[f],obj))fail();
+  if(p.prog!==undefined&&!obj(p.prog))fail();
+  if(x.active!=null&&!session(x.active))fail();
+  if(x.plan!=null&&(!obj(x.plan)||!arr(x.plan.days,d=>obj(d)&&arr(d.items,i=>obj(i)&&str(i.exId)))||!Number.isInteger(x.plan.nextIdx)||x.plan.nextIdx<0||x.plan.nextIdx>=x.plan.days.length))fail();
+ }else if(k==='forge.recovery.v1'){
+  if(!obj(x)||!Object.entries(x).every(([d,v])=>date(d)&&obj(v)&&num(v.sleep,0,24)&&['energy','soreness','stress'].every(f=>Number.isInteger(v[f])&&num(v[f],1,5))))fail();
+ }else if(k==='forge.nutrition.v1'){
+  if(!obj(x)||!obj(x.days)||!macros(x.targets)||!Object.entries(x.days).every(([d,v])=>date(d)&&arr(v,r=>macros(r)&&str(r.meal))))fail();
+ }else if(k==='forge.body.v1'){
+  if(!arr(x,r=>obj(r)&&date(r.date)&&['weight','waist','chest','arm','thigh','hip'].every(f=>r[f]==null||num(r[f],0.1,1000))&&(r.photo==null||r.photo===''||(str(r.photo)&&r.photo.length<=1100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(r.photo)))))fail();
+ }
+}
+const forgeJournal='forge.restore.journal.v1';
+function forgeRecover(s){const raw=s.getItem(forgeJournal);if(raw===null)return false;const j=JSON.parse(raw);if(!j||j.version!==1||!j.previous||typeof j.previous!=='object'||Array.isArray(j.previous))throw Error('Invalid recovery journal');const entries=Object.entries(j.previous);for(const [k,v] of entries)if(!forgeKeys.includes(k)||(v!==null&&typeof v!=='string'))throw Error('Invalid recovery journal key');for(const [k,v] of entries){if(v===null)s.removeItem(k);else s.setItem(k,v);if(s.getItem(k)!==v)throw Error('Recovery verification failed');}s.removeItem(forgeJournal);return true;}
+function forgeRestore(s,b){if(!b||b.version!==1||!b.data||Array.isArray(b.data)||typeof b.data!=='object')throw Error('Invalid backup');const entries=Object.entries(b.data);for(const [k,v] of entries){if(!forgeKeys.includes(k)||typeof v!=='string')throw Error('Invalid backup key');forgeValidate(k,JSON.parse(v));}forgeRecover(s);const previous=Object.fromEntries(entries.map(([k])=>[k,s.getItem(k)]));s.setItem(forgeJournal,JSON.stringify({version:1,previous}));try{for(const [k,v] of entries){s.setItem(k,v);if(s.getItem(k)!==v)throw Error('Restore verification failed');}s.removeItem(forgeJournal);}catch(e){try{forgeRecover(s);}catch(r){throw Error('Restore interrupted; recovery journal retained: '+r.message);}throw e;}}
+const forgeEncode=b=>btoa(Array.from(b,x=>String.fromCharCode(x)).join(''));
+const forgeDecode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+async function forgeKey(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function forgeEncrypt(b,password){if(typeof password!=='string'||password.length<12)throw Error('Use at least 12 characters');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},await forgeKey(password,salt),new TextEncoder().encode(JSON.stringify(b)));return {version:2,salt:forgeEncode(salt),iv:forgeEncode(iv),ciphertext:forgeEncode(new Uint8Array(ciphertext))};}
+async function forgeDecrypt(b,password){if(!b||b.version!==2||typeof password!=='string'||typeof b.ciphertext!=='string'||b.ciphertext.length>16000000||typeof b.salt!=='string'||b.salt.length!==24||typeof b.iv!=='string'||b.iv.length!==16)throw Error('Invalid encrypted backup');const salt=forgeDecode(b.salt),iv=forgeDecode(b.iv);if(salt.length!==16||iv.length!==12)throw Error('Invalid encrypted backup');const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv},await forgeKey(password,salt),forgeDecode(b.ciphertext));return JSON.parse(new TextDecoder().decode(raw));}
+</script>
+<script>try{forgeRecover(localStorage);}catch(e){document.body.innerHTML='';const p=document.createElement('p');p.textContent='FORGE recovery blocked: '+e.message+'. Preserve browser data and free storage before reloading.';document.body.append(p);throw e;}</script>
+<script id="arena-engine">
+function arenaMissions(sessions,recovery,now=new Date()){
+ const day=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const week=new Date(start);week.setDate(week.getDate()-((week.getDay()+6)%7));
+ const seen=new Set(),days=new Set();let sets=0;
+ for(const s of sessions||[]){if(!s||s.id!=null&&seen.has(s.id))continue;const d=new Date(s.date??s.startedAt);if(!Number.isFinite(+d)||d<week||d>now)continue;const n=(s.items||[]).reduce((n,it)=>n+(it.rows||[]).filter(r=>r.type==='work'&&r.reps>0&&Number.isFinite(r.reps)).length,0);if(!n)continue;if(s.id!=null)seen.add(s.id);days.add(day(d));sets+=n;}
+ const checked=Object.entries(recovery||{}).some(([k,v])=>k.split('-').map(Number).join('-')===day(now)&&v&&Number.isFinite(v.sleep)&&v.sleep>=0&&v.sleep<=24&&['energy','soreness','stress'].every(x=>Number.isInteger(v[x])&&v[x]>=1&&v[x]<=5));
+ return [['Daily recovery check-in',+checked,1],['Weekly training days',days.size,3],['Weekly working sets',sets,12]].map(([name,progress,target])=>({name,progress,target,complete:progress>=target}));
+}
+</script>
+<script id="skill-engine">
+function skillTree(sessions,days){
+ const seen=new Set(), muscles=new Set();let visits=0,sets=0,volume=0;
+ for(const s of sessions||[]){if(!s||seen.has(s.id))continue;if(s.id!=null)seen.add(s.id);let count=0;
+ for(const it of s.items||[])for(const r of it.rows||[]){if(r.type!=='work'||!Number.isFinite(r.reps)||r.reps<=0)continue;count++;sets++;if(it.m)muscles.add(it.m);if(Number.isFinite(r.w)&&r.w>0)volume+=r.w*r.reps;}if(count)visits++;}
+ const recovery=new Set((days||[]).filter(d=>typeof d==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)).map(d=>d.split('-').map(Number).join('-'))).size;
+ return [['first','Discipline: First Mission',visits,1],['veteran','Discipline: Veteran',visits,10],['iron','Strength: Iron Foundation',volume,1000],['endurance','Work Capacity: Century',sets,100],['balance','Balance: Full Arsenal',muscles.size,8],['recovery','Recovery: Ritual',recovery,7]].map(([id,name,progress,target])=>({id,name,progress,target,unlocked:progress>=target}));
+}
+</script>
+<script id="recovery-engine">
+function recoveryCheck(v){
+ if(!v)return {status:'unknown'};
+ if(!Number.isFinite(v.sleep)||v.sleep<0||v.sleep>24||!['energy','soreness','stress'].every(k=>Number.isInteger(v[k])&&v[k]>=1&&v[k]<=5))return {status:'invalid'};
+ return {status:v.sleep<6||v.energy<=2||v.soreness>=4||v.stress>=4?'low':'normal'};
+}
+function recoveryDay(){const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');}
+function readRecovery(){try{return JSON.parse(localStorage.getItem('forge.recovery.v1')||'{}')[recoveryDay()]||null;}catch(e){return null;}}
+</script>
+<script id="coach-engine">
+function forgeCoach(sessions, readiness, gymId){
+ const recovery=readiness==null?'unknown':readiness<.45?'low':'normal';
+ const groups=new Map();
+ for(const session of sessions){if(session.gymId!==gymId||session.deload||session.light)continue;
+ for(const item of session.items||[]){const rows=(item.rows||[]).filter(r=>r.type==='work'&&r.done!==false&&Number(r.reps)>0);if(!rows.length)continue;
+ if(!groups.has(item.exId))groups.set(item.exId,{name:item.name,visits:[]});const g=groups.get(item.exId);if(g.visits.length<3)g.visits.push(rows);}}
+ const lifts=[];for(const g of groups.values()){const last=g.visits[0];const hard=last.filter(r=>r.effort==='hard').length>last.length/2;const easy=g.visits.length>=2&&g.visits.slice(0,2).every(v=>v.every(r=>r.effort==='easy'));lifts.push({name:g.name,action:hard?'reduce':easy&&recovery==='normal'?'increase':'hold'});}
+ return {recovery,lifts};
+}
+</script>
+<script id="strength-engine">
+function strengthIntel(sessions, readiness, gymId){
+ const ordered=[...sessions].sort((a,b)=>b.date-a.date), groups=new Map();
+ for(const session of ordered){if(session.gymId!==gymId||session.deload||session.light)continue;
+ const visit=new Map();for(const item of session.items||[]){for(const r of item.rows||[]){const w=Number(r.w),n=Number(r.reps);if(r.type!=='work'||r.done===false||!Number.isFinite(w)||w<=0||!Number.isInteger(n)||n<1||n>12)continue;const est=n===1?w:w*(1+n/30);const prev=visit.get(item.exId);if(!prev||est>prev.est)visit.set(item.exId,{name:item.name,est});}}
+ for(const [id,v] of visit){if(!groups.has(id))groups.set(id,{name:v.name,values:[]});groups.get(id).values.push(v.est);}}
+ const advice=new Map(forgeCoach(ordered,readiness,gymId).lifts.map(x=>[x.name,x.action]));
+ return [...groups.values()].map(g=>{const v=g.values, recent=v.slice(0,4), change=(v[0]/recent[recent.length-1]-1)*100;const trend=v.length<3?'insufficient':change>2?'improving':change< -2?'declining':v.length>=4&&(Math.max(...recent)/Math.min(...recent)-1)<=.02?'plateau':'stable';return {name:g.name,visits:v.length,best:Math.max(...v),latest:v[0],trend,change,action:advice.get(g.name)||'hold'};});
+}
+</script>
+<script id="superhuman-engine">
+function superhumanStats(sessions){
+ let sets=0,volume=0;
+ for(const session of sessions) for(const item of session.items||[]) for(const row of item.rows||[]){
+  if(row.type!=='work'||row.done===false)continue;
+  const w=Number(row.w), reps=Number(row.reps);
+  if(!Number.isFinite(w)||w<0||!Number.isFinite(reps)||reps<=0)continue;
+  sets++;volume+=w*reps;
+ }
+ const xp=sets*10;
+ return {sets,volume,xp,level:1+Math.floor(xp/100),next:100-xp%100};
+}
+</script>
 <script>
 /* ============================ DATA ============================ */
 const MUSCLES={chest:{n:'Chest',big:1},'front-delts':{n:'Front delts'},'side-delts':{n:'Side delts'},'rear-delts':{n:'Rear delts'},traps:{n:'Traps'},lats:{n:'Lats',big:1},'lower-back':{n:'Lower back',big:1},biceps:{n:'Biceps'},triceps:{n:'Triceps'},forearms:{n:'Forearms'},abs:{n:'Abs'},glutes:{n:'Glutes',big:1},quads:{n:'Quads',big:1},hamstrings:{n:'Hamstrings',big:1},calves:{n:'Calves'}};
@@ -420,14 +542,19 @@ async function connect(){
     DB=d; BASE='data/users/'+uid; return true;
   }catch(e){return false}
 }
+const LOCAL_KEY='forge3d.state.v1';
+let localOK=true;
+function persistLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify({profile:S.profile,plan:S.plan,sessions:S.sessions,active:S.active}));localOK=true;return true}catch(e){localOK=false;setStatus('Local save failed');return false}}
+function loadLocal(){try{const raw=localStorage.getItem(LOCAL_KEY);if(raw){const x=JSON.parse(raw);if(!x||typeof x!=='object'||!Array.isArray(x.sessions))throw Error('Invalid saved data');S.profile=Object.assign(DEF_PROFILE(),x.profile);S.plan=x.plan||null;S.sessions=x.sessions;S.active=x.active||null;}return true}catch(e){localOK=false;setStatus('Local data unavailable');return false}}
 async function saveDoc(name,obj){
+  if(!DB){if(persistLocal())setStatus('Saved on device');return;}
   if(!DB||!LOADED) return;
   try{ await DB.doc(BASE+'/'+name).set(JSON.parse(JSON.stringify(obj))); setStatus('Saved'); }
   catch(e){ setStatus('Save failed'); }
 }
 let actTimer=null;
-function saveActive(){ clearTimeout(actTimer); actTimer=setTimeout(()=>{ if(S.active) saveDoc('active',S.active); },700); }
-async function deleteActive(){ if(!DB||!LOADED) return; try{ await DB.doc(BASE+'/active').delete(); }catch(e){} }
+function saveActive(){ if(!DB){persistLocal();return;} clearTimeout(actTimer); actTimer=setTimeout(()=>{ if(S.active) saveDoc('active',S.active); },700); }
+async function deleteActive(){ if(!DB){persistLocal();return;} if(!LOADED) return; try{ await DB.doc(BASE+'/active').delete(); }catch(e){} }
 async function loadAll(){
   const snap=await DB.collection(BASE).get();
   const docs=(snap&&snap.docs)||[];
@@ -450,7 +577,7 @@ function allDone(){
     for(const it of s.items){
       const ex=byId(it.exId); if(!ex) continue;
       for(const r of it.rows){
-        if(!r.done||r.type==='warm') continue;
+        if((s===S.active?!r.done:r.done===false)||r.type==='warm') continue;
         out.push({m:ex.m,sec:ex.sec,eff:r.effort||'ideal',ts:r.ts||s.startedAt,exId:ex.id,name:ex.name,gymId:s.gymId,w:r.w,reps:r.reps,type:r.type,date:s.startedAt});
       }
     }
@@ -521,7 +648,7 @@ function finishedFor(exId,gymId){
   for(const s of S.sessions){
     if(s.gymId!==gymId) continue;
     const it=s.items.find(x=>x.exId===exId); if(!it) continue;
-    const work=it.rows.filter(r=>r.done&&r.type==='work');
+    const work=it.rows.filter(r=>r.done!==false&&r.type==='work');
     if(work.length) out.push({t:s.startedAt,work});
   }
   return out; // newest first
@@ -656,7 +783,7 @@ function startSession(){
   S.active={id:Date.now().toString(36),startedAt:Date.now(),date:Date.now(),dayName:day.name,gymId:gym.id,deload:!!S.plan.deload,light:!!day.light,items:day.items.map(it=>makeItem(it,gym,lite))};
   refreshDone(); saveDoc('active',S.active); renderAll();
 }
-function discardSession(){ S.active=null; refreshDone(); deleteActive(); renderAll(); setStatus('Session discarded'); }
+function discardSession(){ S.rest=null; S.active=null; refreshDone(); deleteActive(); renderAll(); setStatus('Session discarded'); }
 function finishSession(){
   const s=S.active; if(!s) return;
   const doneRows=s.items.reduce((n,it)=>n+it.rows.filter(r=>r.done).length,0);
@@ -676,7 +803,7 @@ function finishSession(){
   };
   rec.items=rec.items.filter(it=>it.rows.length);
   S.sessions.unshift(rec);
-  S.active=null;
+  S.active=null; S.rest=null;
   S.plan.nextIdx=(S.plan.nextIdx+1)%S.plan.days.length;
   refreshDone();
   saveDoc('s-'+rec.id,rec); saveDoc('plan',S.plan); saveDoc('profile',P); deleteActive();
@@ -744,6 +871,7 @@ function initViewer(){
   requestAnimationFrame(loop);
 }
 function resize(){
+  window.forgeAnatomy?.resize();
   if(!THREEOK) return;
   const host=$('viewer'),w=host.clientWidth||600,h=host.clientHeight||500;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -809,6 +937,7 @@ function showMuscle(m){
     (names.length?'<div style="margin-top:4px">Recent lifts: '+names.map(esc).join(', ')+'</div>':'');
 }
 function applyColors(){
+  window.forgeAnatomy?.refresh();
   if(!THREEOK) return;
   const active=new Set();
   if(S.active) for(const it of S.active.items){ active.add(it.m); for(const s of it.sec) active.add(s); }
@@ -837,7 +966,7 @@ function renderReadyList(){
     const pct=r==null?0:Math.round(r*100);
     const col=r==null?'#3a4456':(r>=0.7?'var(--ok)':r>=0.45?'var(--warn)':'var(--bad)');
     return '<div style="display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;margin:4px 0">'+
-      '<span>'+esc(MUSCLES[m].n)+'</span><div class="bar"><i style="width:'+(r==null?0:pct)+'%;background:'+col+'"></i></div>'+
+      '<button class="muscle-row" data-muscle="'+m+'">'+esc(MUSCLES[m].n)+'</button><div class="bar"><i style="width:'+(r==null?0:pct)+'%;background:'+col+'"></i></div>'+
       '<span class="mute" style="text-align:right">'+(r==null?'—':pct+'%')+'</span></div>';
   }).join('');
 }
@@ -850,20 +979,47 @@ function weeklyStatus(){
 function renderToday(){
   refreshDone(); applyColors(); renderReadyList();
   $('gamify').innerHTML='Streak: <b style="color:var(--text)">'+streak()+' day'+(streak()===1?'':'s')+'</b> · XP: <b style="color:var(--text)">'+xp()+'</b> · Sessions logged: <b style="color:var(--text)">'+S.sessions.length+'</b>';
+  const stats=superhumanStats(S.sessions);
+  let recoveryDays=[];try{recoveryDays=Object.keys(JSON.parse(localStorage.getItem('forge.recovery.v1')||'{}'));}catch(e){}
+  let arena=document.getElementById('arenaPanel');if(!arena){arena=document.createElement('section');arena.id='arenaPanel';arena.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';$('skillPanel').after(arena);}arena.replaceChildren();const ah=document.createElement('h2');ah.textContent='CHALLENGE ARENA';arena.append(ah);let ar={};try{ar=JSON.parse(localStorage.getItem('forge.recovery.v1')||'{}');}catch(e){}for(const m of arenaMissions(S.sessions,ar)){const p=document.createElement('p');p.textContent=(m.complete?'Completed: ':'Mission: ')+m.name+' · '+m.progress+'/'+m.target;const bar=document.createElement('progress');bar.max=m.target;bar.value=Math.min(m.progress,m.target);bar.setAttribute('aria-label',m.name);bar.style.cssText='width:100%;accent-color:#ff7020';arena.append(p,bar);}
+  const tree=skillTree(S.sessions,recoveryDays), skillPanel=$('skillPanel');skillPanel.replaceChildren();
+  const skillHeading=document.createElement('b');skillHeading.textContent='SUPERHUMAN SKILL TREE · '+tree.filter(x=>x.unlocked).length+'/'+tree.length+' unlocked';skillPanel.append(skillHeading);
+  for(const node of tree){const label=document.createElement('p');label.textContent=(node.unlocked?'Unlocked: ':'Locked: ')+node.name+' · '+Math.floor(node.progress).toLocaleString()+'/'+node.target.toLocaleString();const bar=document.createElement('progress');bar.max=node.target;bar.value=Math.min(node.progress,node.target);bar.setAttribute('aria-label',node.name);bar.style.cssText='width:100%;accent-color:#ff7020';skillPanel.append(label,bar);}
+
+  $('superhumanProgress').innerHTML='<b>SUPERHUMAN PROGRESSION</b><p>Level '+stats.level+' · '+stats.next+' XP to next level</p><progress aria-label="Level progress" max="100" value="'+(stats.xp%100)+'" style="width:100%;accent-color:#ff7020"></progress><p>'+stats.sets+' working sets · '+Math.round(stats.volume).toLocaleString()+' kg lifetime logged volume</p><p class="mute small">'+(stats.sets>=100?'Achievement: Iron Century':stats.sets>=10?'Achievement: First Milestone':stats.sets>0?'Achievement: First Blood':'Complete your first working set to unlock an achievement.')+'</p>';
   const avg=weeklyStatus();
+  const check=recoveryCheck(readRecovery());
+  const coach=forgeCoach(S.sessions,check.status==='low'?0:avg,activeGym().id);
+  $('recoveryResult').textContent=check.status==='low'?'Check-in suggests taking it easier today. Consider rest or light activity.':check.status==='normal'?'Check-in saved: no low-recovery flags. This is not medical clearance.':'No check-in for today.';
+  const panel=$('forgeCoachPanel');panel.replaceChildren();
+  const heading=document.createElement('b');heading.textContent='FORGE COACH · LOCAL INTELLIGENCE';panel.append(heading);
+  const advice=document.createElement('p');advice.textContent=coach.recovery==='low'?'Estimated recovery is low. Consider rest or a lighter session.':coach.recovery==='unknown'?'Log workouts to establish a recovery baseline.':'Estimated recovery is adequate; check how you feel before training.';panel.append(advice);
+  for(const lift of coach.lifts.slice(0,6)){const line=document.createElement('p');line.textContent=lift.name+': '+({increase:'Consider the smallest available weight increase if form is solid.',reduce:'Consider a lighter load or fewer reps.',hold:'Maintain load and focus on controlled reps.'}[lift.action]);panel.append(line);}
+
+  const strengthPanel=$('strengthPanel');strengthPanel.replaceChildren();
+  const sh=document.createElement('b');sh.textContent='STRENGTH INTELLIGENCE';strengthPanel.append(sh);
+  const lifts=strengthIntel(S.sessions,check.status==='low'?0:avg,activeGym().id);
+  if(!lifts.length){const p=document.createElement('p');p.textContent='Log weighted working sets of 1–12 reps to establish a baseline.';strengthPanel.append(p);}
+  for(const lift of lifts){const p=document.createElement('p');p.textContent=lift.name+' · '+lift.trend+' · estimated 1RM '+lift.latest.toFixed(1)+' kg · best '+lift.best.toFixed(1)+' kg · '+lift.visits+' sessions. '+(lift.action==='increase'?'Consider smallest available load increase if form is solid.':lift.action==='reduce'?'Consider reducing load.':'Hold load.');strengthPanel.append(p);}
+  $('metricReady').textContent=avg===null?'—':Math.round(avg*100)+'%';
+  $('metricLevel').textContent=stats.level;
+  $('metricStreak').textContent=streak();
+  $('missionText').textContent=S.active?'Your session is in progress.':S.plan?S.plan.days[S.plan.nextIdx].name+' · '+activeGym().name:'Choose your goals and equipment to get started.';
+  $('missionBtn').textContent=S.active?'Resume workout':S.plan?'Start workout':'Create training plan';
   const bnr=$('banner');
   const msgs=[];
-  if(!DB) msgs.push('Not signed in: workouts will not be saved between visits.');
+  if(!DB) msgs.push(localOK?'Device-only storage. Export your history regularly.':'Device storage unavailable. Export your history before closing.');
   if(S.plan&&S.plan.deload) msgs.push('Deload week: volume and loads are reduced to recover.');
-  if(avg!==null&&avg<0.45) msgs.push('Fatigue is high across recently trained muscles. Consider a deload from the Plan tab.');
+  if(avg!==null&&avg<0.45) msgs.push('Fatigue is high across recently trained muscles. Consider a deload from the Training planner.');
   bnr.hidden=!msgs.length; bnr.innerHTML=msgs.map(esc).join('<br>');
   renderSession();
+  window.forgeRefresh?.();
 }
 function renderSession(){
   const card=$('sessionCard');
   if(S.active) return renderActive(card);
   if(!S.plan){
-    card.innerHTML='<h3>Today\'s session</h3><div class="mute">No plan yet. Open the Plan tab and generate your first week.</div>';
+    card.innerHTML='<h3>Today\'s session</h3><p class="mute">No plan yet. Open the training planner to create your first week.</p>';
     return;
   }
   const day=S.plan.days[S.plan.nextIdx], gym=activeGym();
@@ -871,7 +1027,7 @@ function renderSession(){
   const items=day.items.map(it=>{
     const ex=byId(it.exId), rec=recWeight(ex,gym,it.lo,it.hi,lite);
     return '<div class="item"><div class="row" style="justify-content:space-between"><b>'+esc(ex.name)+'</b><span class="mute small">'+it.sets+' × '+it.lo+'–'+it.hi+' · rest '+it.rest+'s</span></div>'+
-      '<div class="small mute">'+(ex.eq==='bodyweight'?'Bodyweight':'Target '+rec.w+' kg')+' · '+esc(rec.note)+'</div></div>';
+      '<div class="small mute">'+(ex.eq==='bodyweight'?'Bodyweight':'Target '+rec.w+' kg')+' · '+esc(rec.note)+'</div>'+ (window.forgeDemoButton?.(ex.name)||'')+'</div>';
   }).join('');
   card.innerHTML=
     '<div class="sec">Next up · '+esc(gym.name)+'</div>'+
@@ -897,7 +1053,7 @@ function renderActive(card){
     }).join('');
     const ss=it.ss?'<span class="badge">superset</span>':'';
     return '<div class="item"><div class="row" style="justify-content:space-between"><div><b>'+esc(it.name)+'</b>'+ss+'<div class="small mute">'+esc(it.note)+' · target '+it.lo+'–'+it.hi+' reps</div></div>'+
-      '<div class="row"><button class="sm" data-act="swap" data-i="'+i+'" title="Swap for same-muscle alternative">⇄ Swap</button>'+
+      '<div class="row">'+(window.forgeDemoButton?.(it.name)||'')+'<button class="sm" data-act="swap" data-i="'+i+'" title="Swap for same-muscle alternative">⇄ Swap</button>'+
       '<button class="sm" data-act="addset" data-i="'+i+'">+ set</button>'+
       '<button class="sm" data-act="rmitem" data-i="'+i+'">✕</button></div></div>'+rows+'</div>';
   }).join('');
@@ -905,7 +1061,7 @@ function renderActive(card){
     .map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');
   card.innerHTML=
     '<div class="row" style="justify-content:space-between"><div><div class="sec">Session in progress</div><h2 style="margin:2px 0">'+esc(s.dayName)+'</h2><div class="small mute">'+esc(activeGym().name)+(s.deload?' · deload':'')+'</div></div>'+
-    '<div style="text-align:right"><div id="timer">'+(S.rest?(timer>0?timer+'s':'Go'):'—')+'</div>'+
+    '<div style="text-align:right"><div id="timer" role="timer" aria-label="Rest timer">'+(S.rest?(timer>0?timer+'s':'Go'):'—')+'</div>'+
     '<div class="row" style="justify-content:flex-end"><button class="sm" data-act="restadd">+30s</button><button class="sm" data-act="restskip">Skip</button></div></div></div>'+
     '<div class="bar" style="margin:8px 0"><i style="width:'+pct+'%;background:var(--acc)"></i></div>'+
     itemsHtml+
@@ -1088,15 +1244,9 @@ function renderAll(){
 }
 
 /* ============================ EVENTS ============================ */
+$('missionBtn').onclick=()=>{if(!S.plan&&!S.active){window.forgeNavigate('plan');return;}if(!S.active)startSession();$('sessionCard').scrollIntoView({block:'start'});};
 $('nav').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-v]'); if(!b) return;
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
-  if(b.dataset.v==='today') { renderToday(); setTimeout(()=>{resize()},0); }
-  if(b.dataset.v==='plan') renderPlan();
-  if(b.dataset.v==='progress') renderProgress();
-  if(b.dataset.v==='gyms') renderGyms();
-  if(b.dataset.v==='log') renderLog();
+  const b=e.target.closest('button[data-v]'); if(b) window.forgeNavigate(b.dataset.v);
 });
 $('viewFront').onclick=()=>{bodyGoalRot=0;$('viewFront').classList.add('on');$('viewBack').classList.remove('on')};
 $('viewBack').onclick=()=>{bodyGoalRot=Math.PI;$('viewBack').classList.add('on');$('viewFront').classList.remove('on')};
@@ -1234,21 +1384,51 @@ setInterval(()=>{
   if(left<=0){ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){} S.rest=null; renderActive($('sessionCard')); }
 },250);
 
+$('recoveryForm').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.currentTarget;const v=Object.fromEntries(['sleep','energy','soreness','stress'].map(k=>[k,f.elements[k].valueAsNumber]));
+ if(recoveryCheck(v).status==='invalid')return;
+ try{const history=JSON.parse(localStorage.getItem('forge.recovery.v1')||'{}');history[recoveryDay()]=v;localStorage.setItem('forge.recovery.v1',JSON.stringify(history));}catch(err){$('recoveryResult').textContent='Unable to save check-in on this device.';return;}
+ renderToday();
+});
+const savedRecovery=readRecovery();if(savedRecovery)for(const k of ['sleep','energy','soreness','stress'])$('recoveryForm').elements[k].value=savedRecovery[k];
 /* ============================ BOOT ============================ */
 function fillSetupChoices(){
   $('cxMuscle').innerHTML=MIDS.map(m=>'<option value="'+m+'">'+MUSCLES[m].n+'</option>').join('');
 }
 (async()=>{
   fillSetupChoices();
-  initViewer();
+  try{window.forgeAnatomy=ForgeAnatomy.mount($('viewer'),{muscles:MIDS, names:MUSCLES, state:m=>({r:readiness(m),known:trainedWithin(m,7),active:!!S.active?.items.some(i=>i.m===m||i.sec.includes(m))}), select:m=>{showMuscle(m);$('muscleSelect').value=m;}})}catch(e){$('viewer').textContent='3D unavailable. Use the muscle selector and readiness list.';}
   const ok=await connect();
   if(ok){ try{ await loadAll(); }catch(e){ LOADED=true; } setStatus('Synced'); }
-  else { LOADED=false; setStatus('Local only'); }
-  if(!ok){ const bn=$('banner'); bn.hidden=false; bn.textContent='Not signed in: workouts will not be saved between visits.'; }
+  else { LOADED=true; if(loadLocal())setStatus('On-device storage'); }
+  
   renderAll();
   applyColors();
 })();
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script id="nutrition-engine">
+function nutritionTotals(rows){const t={kcal:0,protein:0,carbs:0,fat:0,water:0};for(const r of rows)for(const k of Object.keys(t))if(Number.isFinite(r[k])&&r[k]>=0)t[k]+=r[k];return t;}
+</script>
+<script>
+(()=>{const fields=['kcal','protein','carbs','fat','water'],labels=['Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Water (mL)'],key='forge.nutrition.v1';const panel=document.createElement('section');panel.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';panel.innerHTML='<h2>NUTRITION HQ</h2><label>Date <input type="date" id="nutDay"></label><form id="nutMeal"><label>Meal or drink <input name="meal" required maxlength="100"></label>'+fields.map((k,i)=>'<label style="display:block">'+labels[i]+' <input name="'+k+'" type="number" min="0" max="100000" step="any" value="0" required></label>').join('')+'<button>Add entry</button></form><details><summary>Daily targets (optional)</summary><form id="nutTargets">'+fields.map((k,i)=>'<label style="display:block">'+labels[i]+' <input name="'+k+'" type="number" min="0" max="100000" step="any" value="0" required></label>').join('')+'<button>Save targets</button></form></details><p id="nutStatus" role="status"></p><div id="nutTotals"></div><div id="nutHistory"></div>';document.getElementById('recoveryForm').after(panel);const q=id=>panel.querySelector('#'+id),day=q('nutDay');const now=new Date();day.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');let data={days:{},targets:{}};try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.days&&saved.targets)data=saved;}catch(e){q('nutStatus').textContent='Unable to read saved nutrition data.';}const save=()=>{try{localStorage.setItem(key,JSON.stringify(data));q('nutStatus').textContent='Saved on device.';}catch(e){q('nutStatus').textContent='Storage unavailable; changes are temporary.';}};const values=f=>Object.fromEntries(fields.map(k=>[k,f.elements[k].valueAsNumber]));const render=()=>{const rows=data.days[day.value]||[],t=nutritionTotals(rows);q('nutTotals').replaceChildren();fields.forEach((k,i)=>{const p=document.createElement('p');p.textContent=labels[i]+': '+Math.round(t[k]*10)/10+(data.targets[k]>0?' / '+data.targets[k]:'');q('nutTotals').append(p);});q('nutHistory').replaceChildren();rows.forEach((r,i)=>{const p=document.createElement('p');p.textContent=r.meal+' - '+r.kcal+' kcal, '+r.water+' mL ';const b=document.createElement('button');b.type='button';b.textContent='Remove';b.onclick=()=>{rows.splice(i,1);save();render();};p.append(b);q('nutHistory').append(p);});};for(const k of fields)q('nutTargets').elements[k].value=data.targets[k]||0;day.onchange=render;q('nutMeal').onsubmit=e=>{e.preventDefault();if(!day.value)return;const f=e.currentTarget,v=values(f);if(!fields.every(k=>Number.isFinite(v[k])&&v[k]>=0))return;(data.days[day.value]??=[]).push({...v,meal:f.elements.meal.value.trim()});save();f.reset();render();};q('nutTargets').onsubmit=e=>{e.preventDefault();data.targets=values(e.currentTarget);save();render();};render();})();
+</script>
+<script id="vision-engine">
+function jointAngle(a,b,c){const x=a.x-b.x,y=a.y-b.y,u=c.x-b.x,v=c.y-b.y,d=Math.hypot(x,y)*Math.hypot(u,v);return d>0?Math.acos(Math.max(-1,Math.min(1,(x*u+y*v)/d)))*180/Math.PI:null;}
+function repStep(s,angle,low,high){let {phase,reps}=s;if(!Number.isFinite(angle))return {phase:'unknown',reps};if(angle>=high){if(phase==='down')reps++;phase='up';}else if(angle<=low&&phase==='up')phase='down';return {phase,reps};}
+</script>
+<script>
+(()=>{const panel=document.createElement('section');panel.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';panel.innerHTML='<h2>EXERCISE VISION · BETA</h2><p>Choose an exercise and stand sideways with the full relevant joints visible. Camera frames are processed locally; model files download from a CDN.</p><label>Exercise <select id="visionExercise"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Curl</option></select></label> <button id="visionStart">Start camera</button> <button id="visionStop">Stop</button><video muted playsinline style="width:100%;max-width:480px;display:block"></video><p id="visionStatus" role="status">Camera off</p><p id="visionCount">Reps: 0</p><p>Angle-based estimates only; not a safety or form certification.</p>';document.getElementById('recoveryForm').after(panel);const q=s=>panel.querySelector(s),video=q('video'),status=q('#visionStatus'),count=q('#visionCount');let stream,pose,frame,epoch=0,state={phase:'unknown',reps:0},busy=false;const stop=()=>{epoch++;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;status.textContent='Camera off';q('#visionStart').disabled=false;};q('#visionStop').onclick=stop;window.addEventListener('pagehide',stop);q('#visionExercise').onchange=()=>{state={phase:'unknown',reps:0};count.textContent='Reps: 0';};q('#visionStart').onclick=async()=>{const id=++epoch;q('#visionStart').disabled=true;state={phase:'unknown',reps:0};count.textContent='Reps: 0';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS or localhost and browser permission.');status.textContent='Loading pose model…';if(!window.Pose)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js';s.onload=resolve;s.onerror=()=>reject(Error('Pose model script unavailable'));document.head.append(s);});if(id!==epoch)return;pose??=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:0.6,minTrackingConfidence:0.6});pose.onResults(r=>{if(id!==epoch)return;const squat=q('#visionExercise').value==='squat',sets=squat?[[23,25,27],[24,26,28]]:[[11,13,15],[12,14,16]],p=r.poseLandmarks;const side=sets.map(s=>s.map(i=>p?.[i])).filter(s=>s.every(v=>v&&v.visibility>=0.65)).sort((a,b)=>b.reduce((n,v)=>n+v.visibility,0)-a.reduce((n,v)=>n+v.visibility,0))[0];const angle=side?jointAngle(...side.map(v=>({x:v.x*video.videoWidth,y:v.y*video.videoHeight}))):null;state=repStep(state,angle,squat?100:90,155);count.textContent='Reps: '+state.reps;status.textContent=angle===null?'Tracking lost — reposition camera.':'Joint angle: '+Math.round(angle)+'° · '+state.phase;});const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});if(id!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;video.srcObject=stream;await video.play();const tick=async()=>{if(id!==epoch)return;if(!busy&&video.readyState>=2){busy=true;try{await pose.send({image:video});}catch(e){if(id===epoch){stop();status.textContent='Pose processing failed: '+e.message;}return;}finally{busy=false;}}if(id===epoch)frame=requestAnimationFrame(tick);};tick();}catch(e){if(id===epoch){stop();status.textContent=e.message;}}};})();
+</script>
+<script id="body-engine">
+function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&&r[key]>0).sort((a,b)=>a.date.localeCompare(b.date));return valid.length<2?null:Math.round((valid.at(-1)[key]-valid[0][key])*100)/100;}
+</script>
+<script>
+(()=>{const panel=document.createElement('section');panel.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';const fields={weight:'Weight (kg)',waist:'Waist (cm)',chest:'Chest (cm)',arm:'Upper arm (cm)',thigh:'Thigh (cm)',hip:'Hip (cm)'};panel.innerHTML='<h2>BODY EVOLUTION</h2><p>Optional measurements. Changes do not directly measure muscle or fat. Photos are stored in this browser, not encrypted.</p><form><label>Date <input name="date" type="date" required></label>'+Object.entries(fields).map(([k,v])=>'<label style="display:block">'+v+' <input name="'+k+'" type="number" min="0.1" max="1000" step="0.1"></label>').join('')+'<label>Optional photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button>Save check-in</button></form><p role="status"></p><div class="changes"></div><div class="entries"></div><h3>Photo comparison</h3><select aria-label="First photo"></select><select aria-label="Second photo"></select><div class="photos" style="display:flex;gap:8px"></div>';document.getElementById('recoveryForm').after(panel);const q=s=>panel.querySelector(s),f=q('form'),status=q('[role=status]'),key='forge.body.v1';let rows=[];try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))rows=raw;}catch(e){status.textContent='Unable to read saved journal.';}const today=new Date();f.elements.date.value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);function save(next){try{localStorage.setItem(key,JSON.stringify(next));rows=next;return true;}catch(e){status.textContent='Storage unavailable or full; entry not saved.';return false;}}const selects=[...panel.querySelectorAll('select')];function compare(){q('.photos').replaceChildren();for(const s of selects){const r=rows.find(r=>r.date===s.value);if(r?.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo)){const img=document.createElement('img');img.src=r.photo;img.alt='Progress photo '+r.date;img.style.cssText='width:48%;object-fit:contain';q('.photos').append(img);}}}function render(){q('.changes').replaceChildren();for(const [k,v] of Object.entries(fields)){const d=bodyDelta(rows,k);const p=document.createElement('p');p.textContent=v+': '+(d===null?'Not enough measurements':(d>0?'+':'')+d+' since first entry');q('.changes').append(p);}q('.entries').replaceChildren();for(const r of [...rows].sort((a,b)=>b.date.localeCompare(a.date))){const p=document.createElement('p');p.textContent=r.date+' · '+Object.keys(fields).filter(k=>r[k]>0).map(k=>fields[k]+': '+r[k]).join(' · ')+' ';const b=document.createElement('button');b.textContent='Delete';b.onclick=()=>{if(save(rows.filter(x=>x.date!==r.date)))render();};p.append(b);q('.entries').append(p);}for(const s of selects){s.replaceChildren(new Option('Choose photo',''));for(const r of rows.filter(r=>r.photo))s.add(new Option(r.date,r.date));}compare();}selects.forEach(s=>s.onchange=compare);f.onsubmit=async e=>{e.preventDefault();const date=f.elements.date.value,entry={date};for(const k of Object.keys(fields)){const v=f.elements[k].valueAsNumber;if(Number.isFinite(v)&&v>0)entry[k]=v;}const file=f.elements.photo.files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>750000){status.textContent='Use a JPEG, PNG or WebP under 750 KB.';return;}try{entry.photo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}catch(e){status.textContent='Photo could not be read.';return;}}if(Object.keys(entry).length===1){status.textContent='Add a measurement or photo.';return;}const old=rows.find(r=>r.date===date);if(save([...rows.filter(r=>r.date!==date),{...old,...entry}])){status.textContent='Check-in saved.';render();}};render();})();
+</script>
+
+<script>
+(()=>{const p=document.createElement('section');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';p.innerHTML='<h2>DATA & PRIVACY</h2><p>Backups include locally saved workout records, recovery, nutrition and body photos. Choose encrypted export to protect your backup. Plain exports and browser storage are not encrypted. Hosted account records are not included.</p><button id="forgeExport">Export plain backup</button><button id="forgeEncrypted">Export encrypted backup</button><label style="display:block">Restore backup <input id="forgeImport" type="file" accept="application/json,.json"></label><p role="status"></p>';document.getElementById('v-log').append(p);const status=p.querySelector('[role=status]');p.querySelector('#forgeExport').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(forgeBackup(localStorage))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Backup prepared.';}catch(e){status.textContent='Backup failed.';}};p.querySelector('#forgeEncrypted').onclick=async()=>{try{const pw=prompt('Backup password (at least 12 characters). Keep it safe; it cannot be recovered.');if(pw===null)return;if(pw!==prompt('Confirm backup password'))throw Error('Passwords do not match');const b=await forgeEncrypt(forgeBackup(localStorage),pw);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Encrypted backup prepared.';}catch(err){status.textContent='Encrypted export failed: '+err.message;}};p.querySelector('#forgeImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>16001000)throw Error('File too large');let b=JSON.parse(await f.text());if(b.version===2){const pw=prompt("Enter backup password");if(pw===null)return;b=await forgeDecrypt(b,pw);}if(!confirm('Replace matching local records with this backup? Export your current data first.'))return;forgeRestore(localStorage,b);location.reload();}catch(err){status.textContent='Restore failed: '+err.message;}finally{e.target.value='';}};if(location.protocol==='https:'||location.hostname==='localhost'){if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}})();
+</script>
+<script src="cockpit.js"></script>
 </body>
 </html>

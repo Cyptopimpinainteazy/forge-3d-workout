@@ -1,0 +1,16 @@
+{
+  "name": "FORGE 4.0 \u2014 Project Superhuman X3",
+  "short_name": "FORGE 4.0",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0b0c",
+  "theme_color": "#0e1011",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
