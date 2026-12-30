@@ -187,7 +187,7 @@ pre.csv{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto
       </div>
       <div class="card">
         <h3>Import a routine</h3>
-        <div class="mute small" style="margin-bottom:6px">Paste lines like <em>Barbell Bench Press 4x8</em> or <em>Lat Pulldown 3x10-12</em>. Unknown names are listed and skipped.</div>
+        <div class="mute small" style="margin-bottom:6px">Paste lines like <em>Barbell Bench Press 4x8</em>, <em>Lat Pulldown 3 sets of 10-12</em>, or a numbered list copied from a post or PDF. Names are matched to the exercise library; anything unmatched is listed and skipped.</div>
         <textarea id="imp" placeholder="Barbell Squat 5x5&#10;Lat Pulldown 3x10-12"></textarea>
         <div class="row" style="margin-top:8px"><button id="impBtn">Import as my plan</button></div>
         <div id="impMsg" class="small mute" style="margin-top:6px"></div>
@@ -949,17 +949,39 @@ function readPlanForm(){
   P.favs=[...$('g-favs').selectedOptions].map(o=>o.value);
   P.focus=P.focus.filter(f=>!P.exclude.includes(f));
 }
+function parseRoutineLine(raw){
+  const s=String(raw).replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\s+/g,' ').trim();
+  let m=s.match(/(\d+)\s*(?:sets?\s*)?[x×]\s*(\d+)(?:\s*[-–]\s*(\d+))?/i);
+  let sets,lo,hi;
+  if(m){sets=+m[1];lo=+m[2];hi=m[3]?+m[3]:lo;}
+  else{
+    m=s.match(/(\d+)\s*sets?\s*(?:of\s*)?(\d+)(?:\s*[-–]\s*(\d+))?/i);
+    if(!m) return null;
+    sets=+m[1];lo=+m[2];hi=m[3]?+m[3]:lo;
+  }
+  const name=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length))
+    .replace(/\b(reps?|sets?|of|at|@)\b/gi,' ').replace(/[\s:–—\-,()]+/g,' ').trim();
+  if(!name||!sets||!lo) return null;
+  return {name,sets,lo,hi};
+}
+function findExercise(name){
+  const norm=e=>e.name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const n=name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const list=allEx();
+  return list.find(e=>norm(e)===n)||
+    list.filter(e=>{const x=norm(e);return x.includes(n)||n.includes(x)})
+        .sort((a,b)=>norm(a).length-norm(b).length)[0]||null;
+}
 function importRoutine(){
   const lines=$('imp').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const items=[],unknown=[];
   const gym=activeGym();
   for(const line of lines){
-    const m=line.match(/^(.*?)\s+(\d+)\s*[x×]\s*(\d+)(?:\s*-\s*(\d+))?$/i);
-    if(!m){unknown.push(line);continue}
-    const name=m[1].trim().toLowerCase();
-    const ex=allEx().find(e=>e.name.toLowerCase()===name);
-    if(!ex){unknown.push(m[1].trim());continue}
-    const sets=+m[2],lo=+m[3],hi=m[4]?+m[4]:+m[3];
+    const p=parseRoutineLine(line);
+    if(!p){unknown.push(line);continue}
+    const ex=findExercise(p.name);
+    if(!ex){unknown.push(p.name);continue}
+    const sets=p.sets,lo=p.lo,hi=p.hi;
     items.push({exId:ex.id,sets,lo,hi,rest:ex.c?150:75,warm:ex.c&&ex.eq!=='bodyweight',drop:false,ss:false});
   }
   if(!items.length){ $('impMsg').textContent='No exercises recognised. Unknown: '+(unknown.join(', ')||'none'); return; }
