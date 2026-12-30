@@ -13,16 +13,18 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-ap
 header{position:sticky;top:0;z-index:1000;background:#101318ee;backdrop-filter:blur(8px);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .brand{font-weight:800;letter-spacing:.12em;color:var(--acc)}
 .reward{margin-left:auto;font-weight:700;color:var(--ok)}
-#map{height:45vh;width:100%}
-video{width:100%;max-height:30vh;background:#000;display:none}
+#map{height:40vh;width:100%}
+video{width:100%;max-height:28vh;background:#000;display:none}
 .controls{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border-top:1px solid var(--line)}
 button{background:#1d2638;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ok{background:var(--ok);border-color:var(--ok);color:#000}
 .status{padding:8px 14px;font-size:13px;color:var(--mute);min-height:36px}
 .collision{color:var(--bad);font-weight:600}
 .clean{color:var(--ok)}
 .wallet{font-size:11px;color:var(--mute);padding:4px 14px;display:flex;justify-content:space-between}
 select{background:#0e1420;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px}
+.prompt{background:#1d2638;border:1px solid var(--acc);border-radius:8px;padding:10px;margin:8px 14px;display:none}
 </style>
 </head>
 <body>
@@ -36,6 +38,13 @@ select{background:#0e1420;color:var(--text);border:1px solid var(--line);border-
 </div>
 <div id="map"></div>
 <video id="demo" controls loop muted playsinline></video>
+<div class="prompt" id="prompt">
+  <strong id="promptText">Interval: Burpees</strong>
+  <div style="margin-top:6px;display:flex;gap:6px">
+    <button id="done" class="ok">Done +0.5</button>
+    <button id="skip">Skip</button>
+  </div>
+</div>
 <div class="controls">
   <button id="start" class="pri">Start</button>
   <button id="stop">Claim</button>
@@ -58,16 +67,25 @@ select{background:#0e1420;color:var(--text);border:1px solid var(--line);border-
     </select>
   </label>
 </div>
-<div class="status" id="status">Connect wallet. Place videos in same folder. Run closed loops to claim.</div>
+<div class="status" id="status">Connect wallet. Place videos in same folder. Run closed loops + intervals to claim.</div>
 <script>
 const map=L.map('map',{zoomControl:false}).setView([39.7392,-104.9903],15);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:''}).addTo(map);
 L.control.zoom({position:'bottomright'}).addTo(map);
 
-const STORAGE='forge.depin.v3';
+const STORAGE='forge.depin.v4';
 const videoEl=document.getElementById('demo');
 const videoSel=document.getElementById('videoSel');
-let path=[],polyLine=null,claims=[],watchId=null,totalDist=0,intervalTimer=null,address=null;
+const promptEl=document.getElementById('prompt');
+const promptText=document.getElementById('promptText');
+const WORKOUTS=[
+  {name:'Burpees',file:'burpee.mp4',reward:0.5},
+  {name:'High knees',file:'highknees.mp4',reward:0.4},
+  {name:'Mountain climbers',file:'climbers.mp4',reward:0.4},
+  {name:'Walking lunges',file:'lunges.mp4',reward:0.5},
+  {name:'Sprint form',file:'sprint.mp4',reward:0.3}
+];
+let path=[],polyLine=null,claims=[],watchId=null,totalDist=0,intervalTimer=null,address=null,currentWorkout=null;
 const status=document.getElementById('status'),rewardEl=document.getElementById('reward'),walletEl=document.getElementById('wallet');
 
 videoSel.onchange=()=>{
@@ -76,6 +94,27 @@ videoSel.onchange=()=>{
   videoEl.src=src;
   videoEl.style.display='block';
   videoEl.play().catch(()=>{});
+};
+
+function showWorkout(){
+  currentWorkout=WORKOUTS[Math.floor(Math.random()*WORKOUTS.length)];
+  promptText.textContent=`Interval: ${currentWorkout.name} (+${currentWorkout.reward} $FORGE)`;
+  promptEl.style.display='block';
+  videoSel.value=currentWorkout.file;
+  videoSel.dispatchEvent(new Event('change'));
+  if(navigator.vibrate)navigator.vibrate([100,50,100]);
+}
+
+document.getElementById('done').onclick=()=>{
+  if(currentWorkout)updateReward(currentWorkout.reward);
+  promptEl.style.display='none';
+  status.textContent=`${currentWorkout.name} done.`;
+  currentWorkout=null;
+};
+document.getElementById('skip').onclick=()=>{
+  promptEl.style.display='none';
+  currentWorkout=null;
+  status.textContent='Interval skipped.';
 };
 
 function load(){
@@ -97,6 +136,7 @@ function save(){
 function updateReward(add=0){
   const cur=parseFloat(rewardEl.textContent)||0;
   rewardEl.textContent=(cur+add).toFixed(2)+' $FORGE';
+  save();
 }
 
 function haversine(a,b){
@@ -152,13 +192,9 @@ document.getElementById('start').onclick=()=>{
   if(!navigator.geolocation){status.textContent='Geolocation required';return;}
   path=[];totalDist=0;
   if(polyLine)map.removeLayer(polyLine);
-  status.textContent='Contributing… close loop to claim.';
+  status.textContent='Contributing… close loop + do intervals.';
   const interval=Number(document.getElementById('interval').value)*1000;
-  intervalTimer=setInterval(()=>{
-    if(navigator.vibrate)navigator.vibrate([100,50,100]);
-    status.textContent='Sprint interval!';
-    setTimeout(()=>status.textContent='Recover…',1200);
-  },interval);
+  intervalTimer=setInterval(showWorkout,interval);
   watchId=navigator.geolocation.watchPosition(pos=>{
     const p={lat:pos.coords.latitude,lng:pos.coords.longitude};
     if(path.length)totalDist+=haversine(path.at(-1),p);
@@ -172,6 +208,7 @@ document.getElementById('start').onclick=()=>{
 document.getElementById('stop').onclick=()=>{
   if(watchId)navigator.geolocation.clearWatch(watchId);
   clearInterval(intervalTimer);
+  promptEl.style.display='none';
   if(path.length<10){status.textContent='Loop too small.';return;}
   if(haversine(path[0],path.at(-1))>40)path.push({...path[0]});
   const hits=claims.map((c,i)=>polygonsCollide(path,c.getLatLngs()[0])?i:-1).filter(i=>i>=0);
@@ -181,7 +218,6 @@ document.getElementById('stop').onclick=()=>{
   const poly=L.polygon(path,{color,fillColor:color,fillOpacity:.35,weight:2}).addTo(map);
   claims.push(poly);
   updateReward(reward);
-  save();
   status.innerHTML=hits.length
     ?`<span class="collision">Contested. +${reward.toFixed(2)} $FORGE</span>`
     :`<span class="clean">Claimed. +${reward.toFixed(2)} $FORGE</span>`;
@@ -216,6 +252,7 @@ document.getElementById('clear').onclick=()=>{
   localStorage.removeItem(STORAGE);
   rewardEl.textContent='0.00 $FORGE';
   videoEl.style.display='none';
+  promptEl.style.display='none';
   status.textContent='Cleared.';
 };
 
