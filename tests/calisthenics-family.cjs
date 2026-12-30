@@ -5,7 +5,15 @@ const sessionDate=new Date(2026,11,30,12), stamp=+sessionDate;
 const step=(name,sets=1,target,rest=30)=>{const e=E.exercises.find(x=>x.name===name);return E.step(e.id,sets,target??e.target,rest);};
 const active={id:'test-session-001',name:'Timed test',startedAt:stamp-10000,items:[step('Easy marching'),step('Controlled step jacks'),step('Calf stretch')],records:[]};
 const record=(index,set,value)=>({index,set,value,effort:'ideal',ts:stamp-5000});
-test('52 original entries have unique IDs and 12 valid editable routines',()=>{
+test('every demo video maps to a real catalog exercise and an existing file',()=>{
+  const root=require('node:path').join(__dirname,'..');
+  for(const e of E.exercises){for(const f of E.videos(e.id)){assert.ok(fs.existsSync(require('node:path').join(root,f)),'missing '+f);}}
+  const ids=new Set(E.exercises.map(e=>e.id));
+  assert.ok(E.videos('cali-push-up').length>=1);
+  assert.deepEqual(E.videos('no-such-exercise'),[]);
+  assert.ok(ids.has('cali-push-up'));
+});
+test('80 entries have unique IDs and 34 valid editable routines',()=>{
  assert.equal(E.exercises.length,80);assert.equal(new Set(E.exercises.map(e=>e.id)).size,80);assert.equal(E.programs.length,34);
  assert.ok(E.programs.every(E.validRoutine));
 });

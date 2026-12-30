@@ -170,5 +170,17 @@ function session(a,gymId,now=Date.now()){
  const items=a.items.map((s,index)=>{const e=byId(s.id);return {exId:e.id,name:e.name,m:e.m,sec:e.sec,rows:a.records.filter(r=>r.index===index).map(r=>({type:['warmup','mobility'].includes(e.category)?'warm':'work',w:0,reps:e.mode!=='reps'?1:r.value,...(e.mode!=='reps'?{seconds:r.value}:{}),effort:r.effort,ts:r.ts,done:true}))};}).filter(it=>it.rows.length);
  return {source:'calisthenics',complete:nextSet(a)===null,plannedSets:a.items.reduce((n,s)=>n+s.sets,0),completedSets:a.records.length,id:a.id,date:a.startedAt,startedAt:a.startedAt,endedAt:now,dayName:a.name,gymId,deload:false,light:false,items};
 }
-return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey};
+const media={
+ 'cali-push-up':['pushup.mp4','man-pushup.mp4','man-pushup-v2.mp4'],
+ 'cali-timed-plank-shoulder-taps':['plank.mp4'],
+ 'cali-heel-raise':['calf.mp4'],
+ 'cali-arm-circles':['arms.mp4'],
+ 'cali-elevated-mountain-climber':['climbers.mp4','woman-climbers.mp4'],
+ 'cali-standing-alternating-knee-lift':['highknees.mp4','woman-highknees.mp4','woman-highknees-v2.mp4'],
+ 'cali-reverse-lunge':['lunges.mp4','couple-lunges.mp4'],
+ 'cali-jump-squat':['jumpsquat.mp4','woman-jumpsquat.mp4','woman-jumpsquat-v2.mp4'],
+ 'cali-burpee':['burpee.mp4','man-burpee.mp4']
+};
+const videos=id=>(media[id]||[]).slice();
+return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
 });
