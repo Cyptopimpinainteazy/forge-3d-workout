@@ -30,3 +30,16 @@ A legacy hosted-storage adapter remains available only when its original host AP
 - Optional `CHROMIUM_PATH=/path/to/chromium npm run test:browser` uses an installed executable.
 
 The browser runner starts and stops its own local server. No GitHub changes or deployment were made. See VERIFICATION.md for executed results and limitations.
+
+## DePIN Territory Mode
+Open `territory-depin.html` (same origin as the main app) for the GPS territory game.
+
+- Real-time GPS tracking with live path on OpenStreetMap
+- Closed-loop claims with polygon collision detection (contested = red)
+- Area-based $FORGE rewards (local)
+- MetaMask / injected wallet connect + personal_sign proof export
+- Form demo video selector (place matching `.mp4` files next to the HTML)
+- Interval vibration cues
+- localStorage persistence
+
+Place the demo videos (`sprint.mp4`, `trail.mp4`, `burpee.mp4`, `highknees.mp4`, `climbers.mp4`, `lunges.mp4`, `run-treadmill.mp4`, `run-outdoor.mp4`) in the same folder for the form dropdown to work.
