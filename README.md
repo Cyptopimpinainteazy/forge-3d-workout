@@ -1,11 +1,13 @@
-# FORGE 4.0 — Project Superhuman X3
+# FORGE 4.1 — Genesis · Project Superhuman X3
 
 A local-first, responsive human performance application, redesigned directly from the supplied FORGE 3.2 archive.
 
 ## Launch
 1. Extract the complete archive into a folder.
-2. From the folder run `python3 -m http.server 8080`.
-3. Open `http://localhost:8080/index.html` in a modern browser. No build step is required. On a phone, use an HTTPS-hosted copy for camera access and installability.
+2. Run `npm run serve` (Node 22.13+; no runtime packages required) for the local optional account/backup service, or `npm run serve:static` for a local-only static application.
+3. Open `http://127.0.0.1:8080/welcome.html` for the marketing experience or `http://127.0.0.1:8080/index.html` for the app. No build step is required. On a phone, use an HTTPS-hosted copy for camera access and installability.
+
+See [GENESIS-RELEASE.md](GENESIS-RELEASE.md) for the 4.1 onboarding, timed workout builder, optional encrypted account vault, pricing concepts, actual verification and production gates.
 
 Opening index.html directly can show the shell, but browser security and storage behavior differ for file URLs. Localhost or HTTPS is recommended for consistent storage, encrypted export and PWA installation.
 
@@ -51,5 +53,5 @@ Demo MP4s are not present in the upstream branches; supply your own authorized f
 - Integrated UX improvements: training weight display in kg/lb (canonical stored kg), next-day chooser, exercise aliases and custom split aliases, set decrement, session summaries, expanded history and confirmed local history deletion. Equipment, measurements and CSV remain explicitly in kg.
 - Old UX application and original jsdom tests are preserved under `legacy/ux-overhaul/` and `tests/e2e.test.js`. The old app retains its distinct storage keys; changes there do not live-sync to the new app. On first run, if the canonical storage key is absent, the new app imports legacy profile, plan, session and active-session data and converts legacy pounds to kg without deleting old records. A legacy plain backup can be explicitly restored with the existing validation/rollback mechanism.
 - Existing 3.2 backup schema and encryption retained. Back up before switching origins or restoring data.
-- `npm test` runs 39 tests including core, athlete, calisthenics/family and legacy migration. `npm run test:athlete:browser` runs hybrid acceptance; `npm --prefix tests install && npm run test:legacy` runs the archived UX suite.
-- The complete runnable archive is `FORGE-4.0.zip`.
+- `npm test` runs 48 tests including core, athlete, calisthenics/family, legacy migration, Genesis and real HTTP account checks. `npm run test:athlete:browser` runs hybrid acceptance; `npm --prefix tests install && npm run test:legacy` runs the archived UX suite.
+- The complete runnable archive is `FORGE-4.1.zip`; the historical 4.0 archive is preserved in the repository.

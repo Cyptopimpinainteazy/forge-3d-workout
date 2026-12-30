@@ -1,0 +1,22 @@
+'use strict';
+// Browser acceptance against a real in-memory account server. No user data or external services.
+const {chromium}=require('playwright'),a=require('node:assert/strict'),{createForgeServer}=require('../server/app.cjs');
+(async()=>{const server=createForgeServer({dbFile:':memory:'});await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--enable-unsafe-swiftshader']});
+ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/welcome.html');await page.locator('#landingAthlete canvas').waitFor();a.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await page.getByRole('link',{name:'Build my first workout'}).click();await page.locator('#genName').fill('Genesis fixture');await page.locator('#genGoal').selectOption('conditioning');await page.locator('#genLevel').selectOption('0');await page.locator('[data-gen=next]').click();await page.locator('#genDays').selectOption('3');await page.locator('#genMinutes').selectOption('10');await page.locator('[data-gen=preview]').click();a.match(await page.locator('#genesisRoot').innerText(),/3 calendar sessions/);
+  await page.locator('[data-gen=complete]').click();await page.locator('.cali-guided').waitFor();a.equal(await page.evaluate(()=>S.profile.calisthenics.schedule.length),3);
+  await page.locator('[data-cali=prepare]').click();await page.locator('[data-cali=skipPrep]').click();await page.locator('[data-cali=pauseTimer]').click();const clock=await page.locator('#caliClock').innerText();await page.reload();await page.locator('[data-cali=pauseTimer]').waitFor();a.equal(await page.locator('#caliClock').innerText(),clock);a.equal(await page.locator('[data-cali=pauseTimer]').innerText(),'Resume');
+  await page.locator('[data-cali=pauseTimer]').click();await page.locator('#caliActual').fill('10');await page.locator('[data-cali=logSet]').click();await page.locator('[data-cali=skipRest]').click();page.once('dialog',d=>d.accept());await page.locator('[data-cali=finish]').click();await page.waitForFunction(()=>S.sessions.length===1);a.equal(await page.evaluate(()=>S.sessions[0].items[0].rows[0].seconds),10);a.equal(await page.evaluate(()=>S.sessions[0].items[0].rows[0].type),'warm');
+  await page.locator('#nav [data-v=today]').click();await page.locator('#genesisCard [data-go=timed]').click();await page.locator('#timerRounds').selectOption('3');await page.locator('[data-gen=buildTimer]').click();a.match(await page.locator('#timedStatus').innerText(),/Workout generated/);await page.locator('[data-gen=saveTimer]').click();a.match(await page.locator('#timedStatus').innerText(),/saved/);a.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await page.locator('#nav [data-v=today]').click();await page.locator('[data-go=account]').click();await page.locator('#accountForm').waitFor();await page.locator('[name=email]').fill(label+'@example.invalid');await page.locator('[name=password]').fill('fixture-password-only-41');await page.locator('#accountForm button[value=register]').click();await page.locator('[data-account=logout]').waitFor();
+  await page.locator('#membershipTier').selectOption('pro');await page.locator('[data-account=interest]').click();await page.waitForFunction(()=>document.querySelector('#accountStatus')?.textContent.includes('Saved FORGE pro'));
+  page.on('dialog',d=>d.type()==='prompt'?d.accept('fixture-backup-pass-41'):d.accept());await page.locator('[data-account=upload]').click();await page.waitForFunction(()=>document.querySelector('#accountStatus')?.textContent.includes('revision 1'));await page.locator('[data-account=logout]').click();await page.locator('#accountForm').waitFor();
+  a.deepEqual(errors,[]);console.log('PASS '+label+' — landing, Genesis, timed phase, resume, history, account, interest and encrypted backup');await ctx.close();
+ }
+ }catch(e){console.error(e);process.exitCode=1;}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+})();
