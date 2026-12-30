@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FORGE 4.0 — Project Superhuman X3</title>
+<title>FORGE 4.1 — Project Superhuman X3</title>
 <meta name="claude:search" content="FORGE 3D is a workout planner and logger with a clickable 3D body whose muscles light up by recovery state. It generates split-based weekly routines, estimates one-rep max for progressive overload, adapts to set effort ratings, schedules deloads, and manages gym equipment and plate inventories. Other names: lifting tracker, strength log, gym workout app.">
 <style>
 :root{--bg:#0b0e14;--panel:#141a24;--line:#243042;--text:#e8edf5;--mute:#8a96aa;--acc:#ff5a36;--ok:#3ddc84;--warn:#ffc857;--bad:#ff4d4d;--idle:#3a4456}
@@ -76,12 +76,14 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <script src="ux-engine.js?v=1"></script>
 <script src="calisthenics-engine.js?v=2"></script>
 <script src="family-engine.js?v=2"></script>
+<script src="genesis-engine.js?v=1"></script>
+<link rel="stylesheet" href="genesis.css?v=1">
 <link rel="stylesheet" href="calisthenics.css?v=2">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141414"></head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="app-header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.0</span><small>PROJECT SUPERHUMAN X3</small></span></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.1</span><small>PROJECT SUPERHUMAN X3</small></span></div>
   <nav id="nav" aria-label="Primary navigation">
     <button class="on" data-v="today" aria-current="page"><span aria-hidden="true">◈</span>Command<span class="nav-extra"> Center</span></button>
     <button data-v="training"><span aria-hidden="true">▰</span>Training</button>
@@ -98,6 +100,7 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <!-- COMMAND CENTER -->
 <section class="view on" id="v-today" aria-labelledby="commandTitle">
   <div class="screen-heading"><div><p class="eyebrow">HUMAN PERFORMANCE SYSTEM</p><h1 id="commandTitle">Command Center<span class="accent">.</span></h1><p class="mute">Your training, recovery and progress in one place.</p></div><span id="todayDate" class="date-chip"></span></div>
+  <article class="card gen-command" id="genesisCard"></article>
   <div class="metrics">
     <article class="metric"><span class="metric-icon">✚</span><span class="mute small">Estimated readiness</span><strong id="metricReady">—</strong><span class="metric-caption">Logged muscle workload</span></article>
     <article class="metric"><span class="metric-icon">⬡</span><span class="mute small">Training level</span><strong id="metricLevel">1</strong><span class="metric-caption" id="commandXp">0 XP recorded</span></article>
@@ -119,15 +122,28 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
       <article class="card intelligence-card"><div id="forgeCoachPanel" aria-live="polite"></div></article>
     </div>
   </div>
-  <div class="utility-bar"><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button></div>
+  <div class="utility-bar"><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button><button data-go="account">Account &amp; sync</button><a class="gen-utility-link" href="./welcome.html">Membership</a></div>
 </section>
 <!-- TRAINING -->
 <section class="view" id="v-training" aria-labelledby="trainingTitle">
-  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
+  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
   <div class="training-grid">
     <div><div class="card" id="sessionCard"></div><div class="card" id="trainingPlanPrompt"><h3>Training plan</h3><p class="mute">Configure a split, goals and available equipment.</p><button class="pri" data-go="plan">Open planner</button></div></div>
     <div><article class="card demo-card"><p class="sec">MOVEMENT STUDIO</p><h2>Exercise demonstrations</h2><p class="mute small">Animated movement references, not individualized form instructions.</p><label class="f">Movement<select id="demoMove"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Biceps curl</option><option value="hinge">Hip hinge</option><option value="press">Overhead press</option><option value="row">Bent-over row</option></select></label><canvas id="demoCanvas" width="440" height="280" aria-label="Animated movement schematic"></canvas><div class="row"><button id="demoPlay" class="pri">Play demo</button><button id="demoReset">Reset</button><label class="f demo-speed">Speed<select id="demoSpeed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label></div><p id="demoCue" class="mute small"></p></article><div id="visionHost"></div></div>
   </div>
+</section>
+<!-- GENESIS -->
+<section class="view" id="v-genesis" aria-labelledby="genesisTitle">
+ <div class="screen-heading"><div><p class="eyebrow">FORGE 4.1 · GENESIS</p><h1 id="genesisTitle">Athlete setup<span class="accent">.</span></h1><p class="mute">Build a program that fits your life.</p></div><button data-go="today">Command Center</button></div>
+ <div id="genesisRoot"></div>
+</section>
+<section class="view" id="v-timed" aria-labelledby="timedTitle">
+ <div class="screen-heading"><div><p class="eyebrow">SESSION CLOCK</p><h1 id="timedTitle">Timed workouts<span class="accent">.</span></h1><p class="mute">Intervals, holds, preparation and mobility.</p></div><button data-go="training">Back to training</button></div>
+ <div id="timedRoot"></div>
+</section>
+<section class="view" id="v-account" aria-labelledby="accountTitle">
+ <div class="screen-heading"><div><p class="eyebrow">ATHLETE ACCOUNT</p><h1 id="accountTitle">Account &amp; sync<span class="accent">.</span></h1><p class="mute">Train locally, or save an encrypted backup to a connected FORGE server.</p></div><button data-go="today">Command Center</button></div>
+ <div id="accountRoot"></div>
 </section>
 <!-- ORIGINAL BODYWEIGHT TRAINING LAB -->
 <section class="view" id="v-calisthenics" aria-labelledby="caliTitle">
@@ -363,7 +379,7 @@ function forgeValidate(k,x){
  const fields=['kcal','protein','carbs','fat','water'], macros=v=>obj(v)&&fields.every(f=>v[f]===undefined||num(v[f],0,100000));
  if(k==='forge3d.state.v1'){
   if(!obj(x)||!arr(x.sessions,session)||!obj(x.profile))fail();
-  const p=x.profile;if(p.forgeFamily!==undefined&&(typeof ForgeFamily==="undefined"||!ForgeFamily.validFamily(p.forgeFamily)))fail();if(p.calisthenics!==undefined&&(typeof CaliEngine==="undefined"||!CaliEngine.validData(p.calisthenics)))fail();for(const f of ['focus','exclude','inj','favs'])if(p[f]!==undefined&&!arr(p[f],str))fail();
+  const p=x.profile;if(p.genesis!==undefined&&(typeof ForgeGenesis==='undefined'||!ForgeGenesis.validProfile(p.genesis)))fail();if(p.forgeFamily!==undefined&&(typeof ForgeFamily==="undefined"||!ForgeFamily.validFamily(p.forgeFamily)))fail();if(p.calisthenics!==undefined&&(typeof CaliEngine==="undefined"||!CaliEngine.validData(p.calisthenics)))fail();for(const f of ['focus','exclude','inj','favs'])if(p[f]!==undefined&&!arr(p[f],str))fail();
   for(const f of ['gyms','custom','bwLog'])if(p[f]!==undefined&&!arr(p[f],obj))fail();
   if(p.prog!==undefined&&!obj(p.prog))fail();
   if(x.active!=null&&!session(x.active))fail();
@@ -1470,8 +1486,10 @@ function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&
 <script>
 (()=>{const p=document.createElement('section');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';p.innerHTML='<h2>DATA & PRIVACY</h2><p>Backups include locally saved workout records, recovery, nutrition and body photos. Choose encrypted export to protect your backup. Plain exports and browser storage are not encrypted. Hosted account records are not included.</p><button id="forgeExport">Export plain backup</button><button id="forgeEncrypted">Export encrypted backup</button><label style="display:block">Restore backup <input id="forgeImport" type="file" accept="application/json,.json"></label><p role="status"></p>';document.getElementById('v-log').append(p);const status=p.querySelector('[role=status]');p.querySelector('#forgeExport').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(forgeBackup(localStorage))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Backup prepared.';}catch(e){status.textContent='Backup failed.';}};p.querySelector('#forgeEncrypted').onclick=async()=>{try{const pw=prompt('Backup password (at least 12 characters). Keep it safe; it cannot be recovered.');if(pw===null)return;if(pw!==prompt('Confirm backup password'))throw Error('Passwords do not match');const b=await forgeEncrypt(forgeBackup(localStorage),pw);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forge-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Encrypted backup prepared.';}catch(err){status.textContent='Encrypted export failed: '+err.message;}};p.querySelector('#forgeImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>16001000)throw Error('File too large');let b=JSON.parse(await f.text());if(b.version===2){const pw=prompt("Enter backup password");if(pw===null)return;b=await forgeDecrypt(b,pw);}b=ForgeUX.backup(b);if(!confirm('Replace matching local records with this backup? Export your current data first.'))return;forgeRestore(localStorage,b);location.reload();}catch(err){status.textContent='Restore failed: '+err.message;}finally{e.target.value='';}};if(location.protocol==='https:'||location.hostname==='localhost'){if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}})();
 </script>
-<script src="cockpit.js?v=6"></script>
-<script src="calisthenics.js?v=2"></script>
+<script src="cockpit.js?v=7"></script>
+<script src="calisthenics.js?v=4"></script>
 <script src="family.js?v=2"></script>
+<script src="genesis.js?v=2"></script>
+<script src="account.js?v=3"></script>
 </body>
 </html>

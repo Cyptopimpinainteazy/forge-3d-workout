@@ -1,0 +1,42 @@
+/* Optional account and encrypted backup transport; no automatic uploads or restores. */
+(()=>{
+'use strict';
+const root=document.getElementById('accountRoot'),h=esc;
+let account=null,available=null,revision=null,selectedTier='free',message='',busy=false;
+const api=async(path,method='GET',body)=>{const response=await fetch('./api/'+path,{method,credentials:'same-origin',cache:'no-store',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(account?{'X-Forge-Account':account.id}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});if(!(response.headers.get('content-type')||'').includes('application/json'))throw Error('Account server unavailable.');const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to complete request.');return data;};
+const say=s=>{message=s;const p=root.querySelector('#accountStatus');if(p)p.textContent=s;};
+const syncState=()=>account?'<div><p>Signed in as <b>'+h(account.email)+'</b>.</p><p class="mute small">Account records are server-side. Training stays on this device until you explicitly save an encrypted backup.</p><div class="gen-actions"><button data-account="logout">Sign out</button></div></div>':'';
+function render(){
+ root.innerHTML='<p id="accountStatus" class="gen-status" role="status">'+h(message)+'</p><div class="gen-account-grid"><article class="card gen-wizard"><h2>'+(account?'Your account':'Create or sign in')+'</h2>'+(account?syncState():available===false?'<p>The optional account service is not connected in this static build. Local workouts and downloadable backups still work.</p><button data-go="log">History &amp; backups</button><button data-account="retry">Check account server</button>':'<p class="mute small">Use a separate account password (at least 12 characters). No payment or email verification is requested in this development release.</p><form id="accountForm"><label class="gen-field">Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label class="gen-field">Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label><div class="gen-actions"><button class="pri" type="submit" value="login">Sign in</button><button type="submit" value="register">Create account</button></div></form>')+'</article><article class="card gen-wizard"><h2>Encrypted backup vault</h2><p class="mute">Back up or restore your training data explicitly. The server stores only the encrypted backup, not its password. This is a single snapshot, not automatic device synchronization.</p>'+(account?'<p>Server revision: <b>'+h(revision??'Not checked')+'</b></p><div class="gen-actions"><button class="pri" data-account="upload">Encrypt &amp; save backup</button><button data-account="restore">Restore server backup</button><button data-account="check">Check latest revision</button></div>':'<button data-go="log">Use local backup instead</button>')+'</article><article class="card gen-wizard"><h2>Membership interest</h2><p class="mute">Choose a plan to express interest. No checkout, paid subscription or charge is enabled.</p><label class="gen-field">Membership<select id="membershipTier">'+ForgeGenesis.tiers.map(t=>'<option value="'+t+'" '+(selectedTier===t?'selected':'')+'>FORGE '+t[0].toUpperCase()+t.slice(1)+'</option>').join('')+'</select></label><div class="gen-actions">'+(account?'<button class="pri" data-account="interest">Save membership interest</button>':'<button data-account="localInterest">Save interest on this device</button>')+'<a href="./welcome.html#pricing">View plan concepts</a></div></article>'+(account?'<article class="card gen-wizard"><h2>Account privacy</h2><p class="mute">Deleting a server account permanently removes its encrypted backup, membership record and login sessions. Local workouts are not deleted.</p><button data-account="delete">Delete server account</button></article>':'')+'</div>';
+}
+async function refresh(){if(busy)return;busy=true;try{const d=await api('session');available=d.available===true;account=d.user;if(account){const b=await api('backup');revision=b.revision;const i=await api('interest');const target=new URLSearchParams(location.search).get('tier');if(ForgeGenesis.tiers.includes(target))selectedTier=target;else if(i.tier)selectedTier=i.tier;}else{revision=null;}}catch(e){available=false;account=null;revision=null;message='Account service unavailable. Local training remains available.';}finally{busy=false;render();}}
+const pwAsk=label=>prompt(label);
+root.addEventListener('submit',async e=>{if(e.target.id!=='accountForm')return;e.preventDefault();if(busy)return;busy=true;try{const f=e.target,op=e.submitter?.value==='register'?'register':'login',email=f.elements.email.value,password=f.elements.password.value;const d=await api(op,'POST',{email,password});f.elements.password.value='';account=d.user;available=true;message=op==='register'?'Account created. Your local workout data has not been uploaded.':'Signed in.';busy=false;await refresh();}catch(err){say(err.message);}finally{busy=false;}});
+root.addEventListener('change',e=>{if(e.target.id==='membershipTier')selectedTier=e.target.value;});
+root.addEventListener('click',async e=>{const b=e.target.closest('[data-account]');if(!b||busy)return;const action=b.dataset.account;busy=true;try{
+ if(action==='retry'||action==='check'){busy=false;await refresh();return;}
+ if(action==='logout'){await api('logout','POST',{});account=null;revision=null;message='Signed out. Local data is unchanged.';render();return;}
+ if(action==='localInterest'){try{localStorage.setItem('forge.membership.interest',selectedTier);say('Membership interest saved on this device. No subscription or charge.');}catch{say('Unable to save preference.');}return;}
+ if(action==='interest'){const result=await api('interest','POST',{tier:selectedTier});say('Saved FORGE '+result.tier+' interest. No payment was made.');return;}
+ if(action==='upload'){
+  if(DB)throw Error('Export hosted records from their original host first.');
+  const current=await api('backup');if(current.revision!==revision){revision=current.revision;throw Error('Latest revision changed. Check the server backup before retrying.');}
+  if(!confirm('Encrypt and upload the current local training snapshot to this FORGE server?'+(current.revision?' It will replace your previous server snapshot.':'')))return;
+  const password=pwAsk('Create a backup password (12+ characters). This is not sent to the server.');if(password===null)return;if(password!==pwAsk('Confirm backup password'))throw Error('Passwords do not match.');
+  if(!localOK)throw Error('Device storage is unavailable. Export your data before continuing.');
+  const backup=await forgeEncrypt(forgeBackup(localStorage),password);const result=await api('backup','PUT',{expectedRevision:current.revision,envelope:backup});revision=result.revision;message='Encrypted backup saved as revision '+revision+'.';render();return;
+ }
+ if(action==='restore'){
+  if(S.active||S.profile.calisthenics?.active)throw Error('Finish or discard your active session before restoring.');
+  const current=await api('backup');if(!current.envelope)throw Error('No encrypted server backup is available.');
+  const password=pwAsk('Enter the backup password');if(password===null)return;
+  const decrypted=await forgeDecrypt(current.envelope,password);
+  if(!confirm('Restore matching local records from server revision '+current.revision+'? Export your current backup first.'))return;
+  forgeRestore(localStorage,decrypted);location.reload();return;
+ }
+ if(action==='delete'){if(!confirm('Permanently delete your server account and encrypted server backup? Local workouts will remain.'))return;const password=pwAsk('Confirm with your account password');if(password===null)return;await api('account','DELETE',{password});account=null;revision=null;message='Server account deleted. Local workouts remain.';render();}
+ }catch(err){say(err.message);}finally{busy=false;}});
+const GenuineTier=t=>ForgeGenesis.tiers.includes(t);
+window.forgeAccountRender=()=>{const p=S.profile.genesis?.preferences?.tier,requested=new URLSearchParams(location.search).get('tier');try{selectedTier=GenuineTier(requested)?requested:localStorage.getItem('forge.membership.interest')||p||selectedTier;}catch{}if(!ForgeGenesis.tiers.includes(selectedTier))selectedTier='free';render();refresh();};
+if(location.hash==='#account')window.forgeAccountRender();
+})();

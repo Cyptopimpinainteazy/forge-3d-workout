@@ -21,8 +21,12 @@ function commit(next,rec=null){
 function prefs(){return {...opts,inj:S.profile.inj||[],exclude:S.profile.exclude||[],favorites:profile().favorites,readiness:Object.fromEntries(MIDS.map(m=>[m,readiness(m)]))};}
 function eligible(e){return E.allowed(e,prefs());}
 function blockedItems(r){return r.items.filter(s=>!eligible(by(s.id))).map(s=>by(s.id).name);}
-function resetTimer(a){const n=a&&E.nextSet(a);timer={phase:'ready',end:0,paused:0,activeId:a?.id||null,key:n?n.index+':'+n.set:''};}
-function setTimer(phase,seconds){timer.phase=phase;timer.end=Date.now()+seconds*1000;timer.paused=0;}
+const checkpointKey='forge.guided.timer.v1';
+function saveTimer(){try{if(timer.activeId)sessionStorage.setItem(checkpointKey,JSON.stringify(timer));else sessionStorage.removeItem(checkpointKey);}catch{}}
+function resetTimer(a){const n=a&&E.nextSet(a);timer={phase:'ready',end:0,paused:0,activeId:a?.id||null,key:n?n.index+':'+n.set:''};saveTimer();}
+function restoreTimer(a){try{const old=JSON.parse(sessionStorage.getItem(checkpointKey)||'null'),n=E.nextSet(a),key=n?n.index+':'+n.set:'';if(old&&old.activeId===a.id&&old.key===key&&['ready','prep','hold','rest','reps','done'].includes(old.phase)&&Number.isFinite(old.end)&&Number.isFinite(old.paused)&&old.paused>=0&&old.paused<=3600&&old.end<=Date.now()+3600000){timer=old;return;}}catch{}resetTimer(a);}
+
+function setTimer(phase,seconds){timer.phase=phase;timer.end=Date.now()+seconds*1000;timer.paused=0;saveTimer();}
 function timerRemaining(){return timer.paused||Math.max(0,Math.ceil((timer.end-Date.now())/1000));}
 function itemText(s){const e=by(s.id);return html(e.name)+' · '+s.sets+' × '+s.target+' '+modeLabel(e)+' · '+s.rest+'s rest';}
 function routineCard(r,actions){return '<article class="cali-routine"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+html(r.name)+'</h3><span class="model-tag">~'+E.minutes(r.items)+' min</span></div>'+(r.description?'<p class="mute small">'+html(r.description)+'</p>':'')+'<div class="small mute">'+r.items.map(s=>'<div>'+itemText(s)+'</div>').join('')+'</div><div class="cali-actions">'+actions+'</div></article>';}
@@ -31,7 +35,7 @@ function addBtn(action,label,attr,val,cls=''){return button(action,label,' data-
 function render(){
  if(!root)return;
  const p=profile();if(!E.validData(p)){root.innerHTML='<article class="card"><h2>Calisthenics data needs attention</h2><p>Your existing records are unchanged. Export a backup before attempting recovery.</p></article>';return;}
- if(p.active){if(timer.activeId!==p.active.id)resetTimer(p.active);}
+ if(p.active){if(timer.activeId!==p.active.id)restoreTimer(p.active);}
  const stats=E.stats(S.sessions), tabs=[['builder','Routine builder'],['programs','Programs'],['calendar','Calendar'],['skills','Skills & stats']];
  root.innerHTML='<div class="cali-tabs" role="group" aria-label="Calisthenics lab">'+tabs.map(([key,title])=>'<button type="button" data-cali="tab" data-tab="'+key+'" aria-pressed="'+(tab===key)+'">'+title+'</button>').join('')+'</div>'+
  '<p id="caliStatus" class="cali-status" role="status">'+html(message)+'</p>'+
@@ -66,7 +70,7 @@ function guided(a){
  const header='<div class="panel-head"><div><p class="sec">GUIDED SESSION</p><h2>'+html(a.name)+'</h2></div><span class="model-tag">'+done+'/'+all+' sets</span></div><progress max="'+all+'" value="'+done+'" style="width:100%;accent-color:#ff7733" aria-label="Completed guided sets"></progress>';
  if(!n)return '<article class="card cali-guided">'+header+'<p>All sets logged. Save to add this workout to your recovery, history and XP.</p>'+button('finish','Finish & save','','pri wide')+'</article>';
  const e=by(n.id),phase=timer.phase,remaining=timerRemaining(),isClock=['prep','hold','rest'].includes(phase);
- return '<article class="card cali-guided">'+header+'<div class="cali-grid"><div class="cali-timer"><span class="cali-guide-mode" id="caliPhase">'+html(phase==='prep'?'Get ready':phase==='hold'?(e.mode==='timed'?'Work interval':'Hold'):phase==='rest'?'Recover':phase==='reps'?'Perform reps':phase==='done'?'Interval complete':'Ready')+'</span><h2>'+html(e.name)+'</h2><p class="mute">Set '+(n.set+1)+' of '+n.sets+' · '+n.target+' '+modeLabel(e)+'</p><div id="caliClock" class="cali-clock" role="timer" aria-label="Guided timer">'+(isClock?String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'):phase==='reps'?'REPS':phase==='done'?'00:00':'GO')+'</div><div class="cali-actions" style="justify-content:center">'+(phase==='ready'||phase==='done'?button('prepare',phase==='done'?'Repeat timer':'Start set','','pri'):phase==='rest'?button('skipRest','Skip rest','','pri')+button('extendRest','+30 sec'):phase==='prep'?button('skipPrep','Ready now','','pri'):'')+(isClock?button('pauseTimer',timer.paused?'Resume':'Pause'):'')+'</div></div><div class="cali-editor"><h3>Set details</h3><p>'+html(e.cue)+'</p><p class="mute small">Use stable equipment, a comfortable range and stop if you experience pain, dizziness or loss of control. The timer does not assess form.</p><label class="cali-field">Actual '+modeLabel(e)+' completed<input id="caliActual" type="number" min="1" max="'+(e.mode!=='reps'?180:60)+'" step="1" value="'+n.target+'"></label><label class="cali-field">Effort<select id="caliEffort"><option value="ideal">Controlled / moderate</option><option value="easy">Easy</option><option value="hard">Hard</option></select></label><button type="button" class="pri" data-cali="logSet" '+(['prep','rest'].includes(phase)?'disabled':'')+'>Log completed set</button></div></div><div class="cali-actions">'+button('finish','Finish & save logged sets')+button('discard','Discard guided session')+'</div></article>';
+ return '<article class="card cali-guided">'+header+'<div class="cali-grid"><div class="cali-timer"><span class="cali-guide-mode" id="caliPhase">'+html(phase==='prep'?'Get ready':phase==='hold'?(e.mode==='timed'?'Work interval':'Hold'):phase==='rest'?'Recover':phase==='reps'?'Perform reps':phase==='done'?'Interval complete':'Ready')+'</span><h2>'+html(e.name)+'</h2><p class="mute">Movement '+(n.index+1)+' of '+a.items.length+' · Set '+(n.set+1)+' of '+n.sets+' · '+n.target+' '+modeLabel(e)+'</p><div id="caliClock" class="cali-clock" role="timer" aria-label="Guided timer">'+(isClock?String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'):phase==='reps'?'REPS':phase==='done'?'00:00':'GO')+'</div><div class="cali-actions" style="justify-content:center">'+(phase==='ready'||phase==='done'?button('prepare',phase==='done'?'Repeat timer':'Start set','','pri'):phase==='rest'?button('skipRest','Skip rest','','pri')+button('extendRest','+30 sec'):phase==='prep'?button('skipPrep','Ready now','','pri'):'')+(isClock?button('pauseTimer',timer.paused?'Resume':'Pause'):'')+'</div></div><div class="cali-editor"><h3>Set details</h3><p>'+html(e.cue)+'</p><p class="mute small">Use stable equipment, a comfortable range and stop if you experience pain, dizziness or loss of control. The timer does not assess form.</p><label class="cali-field">Actual '+modeLabel(e)+' completed<input id="caliActual" type="number" min="1" max="'+(e.mode!=='reps'?180:60)+'" step="1" value="'+n.target+'"></label><label class="cali-field">Effort<select id="caliEffort"><option value="ideal">Controlled / moderate</option><option value="easy">Easy</option><option value="hard">Hard</option></select></label><button type="button" class="pri" data-cali="logSet" '+(['prep','rest'].includes(phase)?'disabled':'')+'>Log completed set</button></div></div><div class="cali-actions">'+button('finish','Finish & save logged sets')+button('discard','Discard guided session')+'</div></article>';
 }
 function openDraft(r,id=null){draft={name:r.name,items:clone(r.items)};editId=id;tab='builder';render();}
 function configured(r){return E.validRoutine(r)&&!blockedItems(r).length;}
@@ -77,9 +81,9 @@ function start(r,scheduleId=null){
  const blocked=blockedItems(r);if(blocked.length)return say('Adjust experience, equipment or exclusions before starting: '+blocked.join(', '));
  if(recoveryCheck(readRecovery()).status==='low'&&!confirm('Your recent check-in suggests low recovery. Consider rest or lighter activity. Continue only if you feel ready?'))return;
  const data=clone(profile());data.active={id:uid(),name:r.name,items:clone(r.items),startedAt:Date.now(),records:[],...(scheduleId?{scheduleId}:{}),gymId:activeGym().id};
- if(commit(data)){resetTimer(data.active);say('Guided session saved. Begin when ready.');render();root.querySelector('.cali-guided')?.scrollIntoView({block:'start',behavior:'smooth'});}
+ if(commit(data)){resetTimer(data.active);say('Guided session saved. Begin when ready.');render();root.querySelector('.cali-guided')?.scrollIntoView({block:'start',behavior:'smooth'});return true;}return false;
 }
-function beginWork(a){const n=E.nextSet(a),e=by(n.id);if(e.mode!=='reps')setTimer('hold',n.target);else{timer.phase='reps';timer.end=0;timer.paused=0;}render();}
+function beginWork(a){const n=E.nextSet(a),e=by(n.id);if(e.mode!=='reps')setTimer('hold',n.target);else{timer.phase='reps';timer.end=0;timer.paused=0;saveTimer();}render();}
 function saveDraft(){if(!E.validRoutine(draft))return say('Give your routine a name and at least one valid exercise.');const data=clone(profile()),id=editId||uid(),r={id,...clone(draft)};const pos=data.routines.findIndex(x=>x.id===id);if(pos>=0)data.routines[pos]=r;else data.routines.push(r);if(commit(data)){editId=id;say('Routine saved on this device.');render();}}
 function schedule(){if(!E.validRoutine(draft))return say('Build a routine before scheduling.');const day=root.querySelector('#caliScheduleDate')?.value||selectedDate;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return say('Select a valid calendar date.');const p=clone(profile());p.schedule.push({id:uid(),date:day,...clone(draft)});if(commit(p)){selectedDate=day;month=new Date(day+'T12:00:00');tab='calendar';say('Workout scheduled.');render();}}
 root.addEventListener('input',e=>{if(e.target.id==='caliName')draft.name=e.target.value;});
@@ -121,8 +125,8 @@ root.addEventListener('click',ev=>{
  else if(act==='prepare'){setTimer('prep',5);render();}
  else if(act==='skipPrep')beginWork(a);
  else if(act==='skipRest'){resetTimer(a);render();}
- else if(act==='extendRest'){if(timer.paused)timer.paused+=30;else timer.end+=30000;render();}
- else if(act==='pauseTimer'){if(timer.paused){timer.end=Date.now()+timer.paused*1000;timer.paused=0;}else timer.paused=Math.max(1,timerRemaining());render();}
+ else if(act==='extendRest'){if(timer.paused)timer.paused+=30;else timer.end+=30000;saveTimer();render();}
+ else if(act==='pauseTimer'){if(timer.paused){timer.end=Date.now()+timer.paused*1000;timer.paused=0;}else timer.paused=Math.max(1,timerRemaining());saveTimer();render();}
  else if(act==='logSet'){
   const n=E.nextSet(a);if(!n||['prep','rest'].includes(timer.phase))return;const e=by(n.id),val=Number(root.querySelector('#caliActual')?.value),effort=root.querySelector('#caliEffort')?.value;
   if(!Number.isInteger(val)||val<1||val>(e.mode!=='reps'?180:60))return say('Record the actual whole-number reps or seconds performed.');
@@ -144,9 +148,17 @@ setInterval(()=>{
  if(clock)clock.textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0');
  if(rem>0)return;
  if(timer.phase==='prep')beginWork(a);
- else if(timer.phase==='hold'){const input=root.querySelector('#caliActual'),value=input?.value,effort=root.querySelector('#caliEffort')?.value;timer.phase='done';timer.end=0;say('Work timer complete. Confirm the actual seconds you performed.');render();if(value!==undefined&&root.querySelector('#caliActual'))root.querySelector('#caliActual').value=value;if(effort&&root.querySelector('#caliEffort'))root.querySelector('#caliEffort').value=effort;}
+ else if(timer.phase==='hold'){const input=root.querySelector('#caliActual'),value=input?.value,effort=root.querySelector('#caliEffort')?.value;timer.phase='done';timer.end=0;saveTimer();say('Work timer complete. Confirm the actual seconds you performed.');render();if(value!==undefined&&root.querySelector('#caliActual'))root.querySelector('#caliActual').value=value;if(effort&&root.querySelector('#caliEffort'))root.querySelector('#caliEffort').value=effort;}
  else if(timer.phase==='rest'){resetTimer(a);say('Rest complete. Start the next set when ready.');render();}
 },250);
 window.forgeCaliRender=render;
+window.forgeOpenGuided=(r,config={})=>{
+ if(!E.validRoutine(r))return say('Invalid routine.');
+ if(Number.isInteger(config.level)&&config.level>=0&&config.level<=2)opts.level=config.level;
+ if(Array.isArray(config.equipment))opts.equipment=[...new Set(['floor',...config.equipment.filter(k=>Object.hasOwn(E.equip,k))])];
+ window.forgeNavigate('calisthenics');openDraft(r,r.id||null);
+ if(config.start&&!active()&&!S.active)return start(r);else if(config.start)say('A workout is already active. Finish or discard it first.');return false;
+};
+
 if(location.hash==='#calisthenics')render();
 })();

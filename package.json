@@ -1,16 +1,22 @@
 {
   "name": "forge-superhuman-x3",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/regression.cjs tests/athlete.cjs tests/calisthenics-family.cjs tests/ux.cjs",
+    "test": "node --test tests/regression.cjs tests/athlete.cjs tests/calisthenics-family.cjs tests/ux.cjs tests/genesis.cjs tests/accounts.cjs",
     "test:browser": "node tests/browser.cjs",
-    "serve": "python3 -m http.server 8080",
+    "serve": "node server/app.cjs",
     "test:athlete": "node --test tests/athlete.cjs",
     "test:athlete:browser": "node tests/athlete-browser.cjs",
-    "test:legacy": "npm --prefix tests test"
+    "test:legacy": "npm --prefix tests test",
+    "serve:static": "node server/app.cjs --static",
+    "funnel:report": "node server/funnel-report.cjs",
+    "test:genesis:browser": "node tests/genesis-browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
