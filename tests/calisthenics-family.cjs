@@ -13,8 +13,8 @@ test('every demo video maps to a real catalog exercise and an existing file',()=
   assert.deepEqual(E.videos('no-such-exercise'),[]);
   assert.ok(ids.has('cali-push-up'));
 });
-test('104 entries have unique IDs and 41 valid editable routines',()=>{
- assert.equal(E.exercises.length,104);assert.equal(new Set(E.exercises.map(e=>e.id)).size,104);assert.equal(E.programs.length,41);
+test('120 entries have unique IDs and 45 valid editable routines',()=>{
+ assert.equal(E.exercises.length,120);assert.equal(new Set(E.exercises.map(e=>e.id)).size,120);assert.equal(E.programs.length,45);
  assert.ok(E.programs.every(E.validRoutine));
 });
 test('generator respects equipment, difficulty, injuries, exclusions, and time budget',()=>{

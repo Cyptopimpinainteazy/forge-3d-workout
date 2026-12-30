@@ -69,3 +69,11 @@
 @media(max-width:800px){.family-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.family-rank{grid-template-columns:24px minmax(0,1fr) auto;gap:5px}.family-rank button{grid-column:3}.family-rewards{grid-template-columns:1fr}}
 .cali-demo{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.cali-demo figure{margin:0;width:min(100%,260px)}.cali-demo video{width:100%;border-radius:8px;background:#0b0b0d;display:block}
+.cali-stage{position:relative}
+.cali-follow{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#0b0b0d;display:block}
+.cali-videobox{position:relative}
+.cali-videobox .cali-clock{position:absolute;left:0;right:0;bottom:14px;margin:0;text-align:center;text-shadow:0 2px 12px #000,0 0 4px #000}
+.cali-music{margin-top:12px}
+.cali-playlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.cali-playlist button{width:100%;text-align:left}
+.cali-playlist button[aria-pressed="true"]{border-color:#ff803a;color:#ffad72}

@@ -106,11 +106,27 @@ const rows=[
  ['Jump rope','calves',['quads'],'jump-rope',0,'interval','timed',30,'Stay on the balls of the feet and keep the turns small.',['ankle','knee']],
  ['Skater jump','quads',['glutes'],'floor',1,'interval','timed',25,'Land softly on one leg and glide side to side.',['knee']],
  ['Glute bridge march','glutes',['hamstrings'],'floor',0,'legs','reps',12,'Lift and lower one knee at a time while the hips stay level.',['lower-back']],
+ ['Suspension row','lats',['biceps','rear-delts'],'suspension',0,'pull','reps',10,'Lean back with straight arms and pull the chest toward the handles.',['lower-back','shoulder']],
+ ['Suspension push-up','chest',['triceps','front-delts'],'suspension',1,'push','reps',8,'Keep the hands steady in the straps and the body in one line.',['wrist','shoulder']],
+ ['Suspension hamstring curl','hamstrings',['glutes'],'suspension',1,'legs','reps',8,'Lift the hips and curl the heels toward you without sagging.',['lower-back','knee']],
+ ['Suspension plank','abs',['front-delts'],'suspension',1,'core','hold',30,'Hold a straight line with the feet in the straps.',['wrist','shoulder']],
+ ['Medicine ball slam','lats',['abs','front-delts'],'medball',1,'interval','timed',30,'Lift overhead and slam the ball down with a braced trunk.',['shoulder','lower-back']],
+ ['Medicine ball russian twist','abs',['abs'],'medball',0,'core','reps',16,'Rotate the trunk and touch the ball beside each hip.',['lower-back']],
+ ['Medicine ball chest pass','chest',['triceps'],'medball',0,'push','reps',12,'Push the ball away from the chest and catch it back with control.',['shoulder']],
+ ['Medicine ball squat to press','quads',['front-delts','glutes'],'medball',1,'legs','reps',10,'Squat, stand, and press the ball overhead in one smooth motion.',['knee','shoulder']],
+ ['Foam roll calves','calves',[],'roller',0,'mobility','timed',45,'Roll slowly and pause on tender spots; breathe through it.',[]],
+ ['Foam roll back','lats',['traps'],'roller',0,'mobility','timed',60,'Roll the upper and mid back; keep the lower back relaxed.',['lower-back']],
+ ['Foam roll quads','quads',[],'roller',0,'mobility','timed',45,'Support your weight on the forearms and roll slowly.',['knee']],
+ ['Foam roll glutes','glutes',[],'roller',0,'mobility','timed',45,'Sit on the roller and shift weight side to side.',['hip']],
+ ['Ankle weight leg raise','abs',['quads'],'ankle',0,'core','reps',12,'Lift the straight legs to hip height and lower with control.',['lower-back']],
+ ['Ankle weight hip abduction','glutes',['side-delts'],'ankle',0,'legs','reps',12,'Lift one straight leg out to the side without leaning.',['hip']],
+ ['Ankle weight donkey kick','glutes',['hamstrings'],'ankle',0,'legs','reps',12,'Kick the heel up with a neutral spine and no arching.',['lower-back']],
+ ['Ankle weight marching','quads',['calves'],'ankle',0,'warmup','timed',45,'March tall and keep the pace easy.',[]],
 
 ].map(([name,m,sec,equipment,level,category,mode,target,cue,tags])=>({id:'cali-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),name,m,sec,equipment,level,category,mode,target,cue,tags,eq:'bodyweight',c:true,labOnly:true}));
 const byId=id=>rows.find(x=>x.id===id);
 const levels=['Foundation','Intermediate','Advanced'];
-const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars',dumbbells:'Dumbbells',kettlebell:'Kettlebell',bands:'Resistance bands',bench:'Sturdy bench or chair',box:'Step or box','jump-rope':'Jump rope'};
+const equip={floor:'Floor / wall',bar:'Pull-up bar',rings:'Rings',parallel:'Dip bars',dumbbells:'Dumbbells',kettlebell:'Kettlebell',bands:'Resistance bands',bench:'Sturdy bench or chair',box:'Step or box','jump-rope':'Jump rope',suspension:'Suspension trainer',medball:'Medicine ball',roller:'Foam roller',ankle:'Ankle weights'};
 const unit=(id)=>byId(id)?.mode!=='reps'?'sec':'reps';
 function allowed(e,opts){return e.level<=opts.level&&opts.equipment.includes(e.equipment)&&!e.tags.some(t=>(opts.inj||[]).includes(t))&&![e.m,...e.sec].some(m=>(opts.exclude||[]).includes(m));}
 function step(id,sets,target,rest){const e=byId(id);if(!e)throw Error('Unknown exercise');return {id,sets:Number(sets),target:Number(target),rest:Number(rest)};}
@@ -170,7 +186,11 @@ const programs=[
  routine('Band glute activation',0,'Band and floor work for hips and glutes.',[['Band lateral walk',2,12,45],['Glute bridge march',2,12,45],['Band hip thrust',2,12,60]]),
  routine('Kettlebell conditioning',1,'Kettlebell and dumbbell conditioning.',[['Kettlebell swing',4,30,45],['Kettlebell Turkish get-up',2,3,90],['Dumbbell farmer carry',3,30,45]]),
  routine('Bench leg strength',1,'Single-leg strength with a sturdy bench or chair.',[['Bench step-down',3,8,60],['Bench hip thrust',3,12,75],['Bench Bulgarian split squat',2,6,90]]),
- routine('Box and rope intervals',1,'Plyometric intervals with a step or box and a jump rope.',[['Box jump',3,25,60],['Skater jump',3,25,45],['Jump rope',2,30,45]])
+ routine('Box and rope intervals',1,'Plyometric intervals with a step or box and a jump rope.',[['Box jump',3,25,60],['Skater jump',3,25,45],['Jump rope',2,30,45]]),
+ routine('Suspension full body',1,'Bodyweight pulls, pushes and core work with suspension straps.',[['Suspension row',3,10,60],['Suspension push-up',3,8,60],['Suspension hamstring curl',2,8,60],['Suspension plank',2,30,45]]),
+ routine('Medicine ball power',1,'Short intervals and throws with a medicine ball.',[['Medicine ball slam',4,30,45],['Medicine ball chest pass',3,12,45],['Medicine ball squat to press',3,10,60],['Medicine ball russian twist',2,16,30]]),
+ routine('Foam roll recovery',0,'Easy self-massage for calves, back, quads and glutes.',[['Foam roll calves',1,45,15],['Foam roll back',1,60,15],['Foam roll quads',1,45,15],['Foam roll glutes',1,45,15]]),
+ routine('Ankle weight legs',0,'Light added-load leg and glute work.',[['Ankle weight hip abduction',2,12,45],['Ankle weight donkey kick',2,12,45],['Ankle weight leg raise',2,12,45]])
 ];
 const skills=[
  {name:'Push-up',ids:['Wall push-up','Knee push-up','Push-up','Close-grip push-up'],goals:[12,10,12,8]},

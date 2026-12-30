@@ -1,10 +1,10 @@
 # Calisthenics demo video checklist
 
-Checked entries have bundled **original schematic motion references**, not filmed trainer demonstrations. All 65 clips are offline-capable; remaining movements retain text cues.
+Tick an exercise once its clip is filmed and linked in calisthenics-engine.js (the `media` table).
 
-Done: 55 of 104.
+Done: 55 of 120.
 
-## push (15/19)
+## Push (15/21)
 
 - [x] Wall push-up — wall-pushup.mp4
 - [x] Knee push-up — knee-pushup.mp4
@@ -25,8 +25,10 @@ Done: 55 of 104.
 - [ ] Dumbbell floor press
 - [ ] Dumbbell overhead triceps extension
 - [ ] Band chest press
+- [ ] Suspension push-up
+- [ ] Medicine ball chest pass
 
-## pull (11/16)
+## Pull (11/17)
 
 - [x] Prone Y raise — prone-y-raise.mp4
 - [x] Prone reverse fly — prone-reverse-fly.mp4
@@ -44,8 +46,9 @@ Done: 55 of 104.
 - [ ] Band pull-apart
 - [ ] Band face pull
 - [ ] Band row
+- [ ] Suspension row
 
-## legs (13/22)
+## Legs (13/26)
 
 - [x] Bodyweight squat — bodyweight-squat.mp4
 - [x] Reverse lunge — lunges.mp4, couple-lunges.mp4
@@ -69,8 +72,12 @@ Done: 55 of 104.
 - [ ] Bench Bulgarian split squat
 - [ ] Bench hip thrust
 - [ ] Glute bridge march
+- [ ] Suspension hamstring curl
+- [ ] Medicine ball squat to press
+- [ ] Ankle weight hip abduction
+- [ ] Ankle weight donkey kick
 
-## core (1/16)
+## Core (1/19)
 
 - [ ] Dead bug
 - [x] Forearm plank — forearm-plank.mp4
@@ -88,8 +95,11 @@ Done: 55 of 104.
 - [ ] Ab wheel rollout
 - [ ] Dumbbell farmer carry
 - [ ] Kettlebell Turkish get-up
+- [ ] Suspension plank
+- [ ] Medicine ball russian twist
+- [ ] Ankle weight leg raise
 
-## warmup (3/8)
+## Warm-up (3/9)
 
 - [x] Easy marching — easy-marching.mp4
 - [x] Arm circles — arms.mp4
@@ -99,8 +109,9 @@ Done: 55 of 104.
 - [ ] Shoulder blade glide
 - [ ] Inchworm
 - [ ] Wrist mobility rocks
+- [ ] Ankle weight marching
 
-## mobility (1/8)
+## Mobility (1/12)
 
 - [x] Calf stretch — calf-stretch.mp4
 - [ ] Seated hamstring stretch
@@ -110,8 +121,12 @@ Done: 55 of 104.
 - [ ] Cat-cow
 - [ ] Doorway pec stretch
 - [ ] Thoracic rotation
+- [ ] Foam roll calves
+- [ ] Foam roll back
+- [ ] Foam roll quads
+- [ ] Foam roll glutes
 
-## interval (11/15)
+## Interval (11/16)
 
 - [x] Controlled step jacks — step-jacks.mp4
 - [x] Standing alternating knee lift — highknees.mp4, woman-highknees.mp4, woman-highknees-v2.mp4
@@ -128,3 +143,9 @@ Done: 55 of 104.
 - [x] Box jump — boxjump.mp4
 - [ ] Jump rope
 - [x] Skater jump — skater.mp4, man-skater.mp4
+- [ ] Medicine ball slam
+
+## Clips not yet matched to an exercise
+
+- skater.mp4 and man-skater.mp4 are linked to Skater jump; boxjump.mp4 is linked to Box jump.
+- Cardio clips (sprint, run, hill sprint, trail, recovery, woman-jog, couple-run) are outside the calisthenics catalog.
