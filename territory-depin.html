@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>FORGE DePIN Territory</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#0b0e14;--panel:#141a24;--line:#243042;--acc:#ff5a36;--ok:#3ddc84;--bad:#ff4d4d;--text:#e8edf5;--mute:#8a96aa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:1000;background:#101318ee;backdrop-filter:blur(8px);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;letter-spacing:.12em;color:var(--acc)}
+.reward{margin-left:auto;font-weight:700;color:var(--ok)}
+#map{height:45vh;width:100%}
+video{width:100%;max-height:30vh;background:#000;display:none}
+.controls{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border-top:1px solid var(--line)}
+button{background:#1d2638;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.status{padding:8px 14px;font-size:13px;color:var(--mute);min-height:36px}
+.collision{color:var(--bad);font-weight:600}
+.clean{color:var(--ok)}
+.wallet{font-size:11px;color:var(--mute);padding:4px 14px;display:flex;justify-content:space-between}
+select{background:#0e1420;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">FORGE DePIN</div>
+  <div class="reward" id="reward">0 $FORGE</div>
+</header>
+<div class="wallet">
+  <span id="wallet">Node: not connected</span>
+  <button id="connect" style="padding:4px 10px;font-size:12px">Connect Wallet</button>
+</div>
+<div id="map"></div>
+<video id="demo" controls loop muted playsinline></video>
+<div class="controls">
+  <button id="start" class="pri">Start</button>
+  <button id="stop">Claim</button>
+  <button id="clear">Clear</button>
+  <button id="sign">Sign Proof</button>
+  <select id="videoSel">
+    <option value="">Form demo…</option>
+    <option value="sprint.mp4">Interval sprint</option>
+    <option value="trail.mp4">Trail form</option>
+    <option value="burpee.mp4">Burpees</option>
+    <option value="highknees.mp4">High knees</option>
+    <option value="climbers.mp4">Mountain climbers</option>
+    <option value="lunges.mp4">Walking lunges</option>
+    <option value="run-treadmill.mp4">Treadmill intervals</option>
+    <option value="run-outdoor.mp4">Outdoor intervals</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">Interval
+    <select id="interval">
+      <option value="30">30s</option><option value="60" selected>60s</option><option value="90">90s</option>
+    </select>
+  </label>
+</div>
+<div class="status" id="status">Connect wallet. Place videos in same folder. Run closed loops to claim.</div>
+<script>
+const map=L.map('map',{zoomControl:false}).setView([39.7392,-104.9903],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:''}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);
+
+const STORAGE='forge.depin.v3';
+const videoEl=document.getElementById('demo');
+const videoSel=document.getElementById('videoSel');
+let path=[],polyLine=null,claims=[],watchId=null,totalDist=0,intervalTimer=null,address=null;
+const status=document.getElementById('status'),rewardEl=document.getElementById('reward'),walletEl=document.getElementById('wallet');
+
+videoSel.onchange=()=>{
+  const src=videoSel.value;
+  if(!src){videoEl.style.display='none';videoEl.pause();return;}
+  videoEl.src=src;
+  videoEl.style.display='block';
+  videoEl.play().catch(()=>{});
+};
+
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem(STORAGE)||'{"claims":[],"reward":0}');
+    data.claims.forEach(pts=>{
+      const poly=L.polygon(pts,{color:'#ff5a36',fillColor:'#ff5a36',fillOpacity:.28,weight:2}).addTo(map);
+      claims.push(poly);
+    });
+    updateReward(data.reward||0);
+  }catch(e){}
+}
+function save(){
+  localStorage.setItem(STORAGE,JSON.stringify({
+    claims:claims.map(c=>c.getLatLngs()[0].map(p=>({lat:p.lat,lng:p.lng}))),
+    reward:parseFloat(rewardEl.textContent)||0
+  }));
+}
+function updateReward(add=0){
+  const cur=parseFloat(rewardEl.textContent)||0;
+  rewardEl.textContent=(cur+add).toFixed(2)+' $FORGE';
+}
+
+function haversine(a,b){
+  const R=6371000,φ1=a.lat*Math.PI/180,φ2=b.lat*Math.PI/180;
+  const dφ=(b.lat-a.lat)*Math.PI/180,dλ=(b.lng-a.lng)*Math.PI/180;
+  const x=Math.sin(dφ/2)**2+Math.cos(φ1)*Math.cos(φ2)*Math.sin(dλ/2)**2;
+  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function shoelace(pts){
+  let a=0;
+  for(let i=0;i<pts.length;i++){
+    const j=(i+1)%pts.length;
+    a+=pts[i].lng*pts[j].lat-pts[j].lng*pts[i].lat;
+  }
+  return Math.abs(a)/2*111320*111320*Math.cos(pts[0].lat*Math.PI/180);
+}
+function pointInPoly(p,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].lng,yi=poly[i].lat,xj=poly[j].lng,yj=poly[j].lat;
+    if(((yi>p.lat)!==(yj>p.lat))&&(p.lng<(xj-xi)*(p.lat-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function segmentsIntersect(a,b,c,d){
+  const ccw=(A,B,C)=>(C.lat-A.lat)*(B.lng-A.lng)>(B.lat-A.lat)*(C.lng-A.lng);
+  return ccw(a,c,d)!==ccw(b,c,d)&&ccw(a,b,c)!==ccw(a,b,d);
+}
+function polygonsCollide(A,B){
+  for(const p of A)if(pointInPoly(p,B))return true;
+  for(const p of B)if(pointInPoly(p,A))return true;
+  for(let i=0;i<A.length;i++){
+    const a1=A[i],a2=A[(i+1)%A.length];
+    for(let j=0;j<B.length;j++){
+      const b1=B[j],b2=B[(j+1)%B.length];
+      if(segmentsIntersect(a1,a2,b1,b2))return true;
+    }
+  }
+  return false;
+}
+
+document.getElementById('connect').onclick=async()=>{
+  if(!window.ethereum){status.textContent='No wallet found';return;}
+  try{
+    const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+    address=accounts[0];
+    walletEl.textContent='Node: '+address.slice(0,6)+'…'+address.slice(-4);
+    status.textContent='Wallet connected.';
+  }catch(e){status.textContent='Connect rejected.';}
+};
+
+document.getElementById('start').onclick=()=>{
+  if(!navigator.geolocation){status.textContent='Geolocation required';return;}
+  path=[];totalDist=0;
+  if(polyLine)map.removeLayer(polyLine);
+  status.textContent='Contributing… close loop to claim.';
+  const interval=Number(document.getElementById('interval').value)*1000;
+  intervalTimer=setInterval(()=>{
+    if(navigator.vibrate)navigator.vibrate([100,50,100]);
+    status.textContent='Sprint interval!';
+    setTimeout(()=>status.textContent='Recover…',1200);
+  },interval);
+  watchId=navigator.geolocation.watchPosition(pos=>{
+    const p={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(path.length)totalDist+=haversine(path.at(-1),p);
+    path.push(p);
+    if(polyLine)map.removeLayer(polyLine);
+    polyLine=L.polyline(path,{color:'#ff5a36',weight:5}).addTo(map);
+    map.panTo(p);
+  },e=>status.textContent='GPS: '+e.message,{enableHighAccuracy:true});
+};
+
+document.getElementById('stop').onclick=()=>{
+  if(watchId)navigator.geolocation.clearWatch(watchId);
+  clearInterval(intervalTimer);
+  if(path.length<10){status.textContent='Loop too small.';return;}
+  if(haversine(path[0],path.at(-1))>40)path.push({...path[0]});
+  const hits=claims.map((c,i)=>polygonsCollide(path,c.getLatLngs()[0])?i:-1).filter(i=>i>=0);
+  const area=shoelace(path);
+  const reward=Math.max(0.1,area/10000);
+  const color=hits.length?'#ff4d4d':'#3ddc84';
+  const poly=L.polygon(path,{color,fillColor:color,fillOpacity:.35,weight:2}).addTo(map);
+  claims.push(poly);
+  updateReward(reward);
+  save();
+  status.innerHTML=hits.length
+    ?`<span class="collision">Contested. +${reward.toFixed(2)} $FORGE</span>`
+    :`<span class="clean">Claimed. +${reward.toFixed(2)} $FORGE</span>`;
+};
+
+document.getElementById('sign').onclick=async()=>{
+  if(!address){status.textContent='Connect wallet first.';return;}
+  if(!claims.length){status.textContent='No claims to sign.';return;}
+  const proof={
+    address,
+    timestamp:Date.now(),
+    claims:claims.map(c=>c.getLatLngs()[0].map(p=>({lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)}))),
+    reward:parseFloat(rewardEl.textContent)
+  };
+  const msg='FORGE DePIN Claim\n'+JSON.stringify(proof);
+  try{
+    const sig=await window.ethereum.request({method:'personal_sign',params:[msg,address]});
+    proof.signature=sig;
+    const blob=new Blob([JSON.stringify(proof,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`forge-signed-${address.slice(2,8)}.json`;
+    a.click();
+    status.textContent='Proof signed & downloaded.';
+  }catch(e){status.textContent='Sign failed.';}
+};
+
+document.getElementById('clear').onclick=()=>{
+  if(polyLine)map.removeLayer(polyLine);
+  claims.forEach(c=>map.removeLayer(c));
+  claims=[];path=[];totalDist=0;
+  localStorage.removeItem(STORAGE);
+  rewardEl.textContent='0.00 $FORGE';
+  videoEl.style.display='none';
+  status.textContent='Cleared.';
+};
+
+load();
+navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],16),()=>{});
+</script>
+</body>
+</html>
