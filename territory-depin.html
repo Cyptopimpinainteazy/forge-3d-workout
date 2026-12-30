@@ -60,6 +60,23 @@ select{background:#0e1420;color:var(--text);border:1px solid var(--line);border-
     <option value="lunges.mp4">Walking lunges</option>
     <option value="run-treadmill.mp4">Treadmill intervals</option>
     <option value="run-outdoor.mp4">Outdoor intervals</option>
+    <option value="recovery.mp4">Recovery jog</option>
+    <option value="hillsprint.mp4">Hill sprint</option>
+    <option value="jumpsquat.mp4">Jump squats</option>
+    <option value="pushup.mp4">Push-ups</option>
+    <option value="skater.mp4">Skater jumps</option>
+    <option value="calf.mp4">Calf raises</option>
+    <option value="boxjump.mp4">Box jumps</option>
+    <option value="plank.mp4">Plank</option>
+    <option value="arms.mp4">Arm circles</option>
+    <option value="couple-run.mp4">Couple interval run</option>
+    <option value="man-burpee.mp4">Man burpees</option>
+    <option value="woman-highknees.mp4">Woman high knees</option>
+    <option value="couple-lunges.mp4">Couple lunges</option>
+    <option value="man-sprint-v2.mp4">Man sprint v2</option>
+    <option value="woman-highknees-v2.mp4">Woman high knees v2</option>
+    <option value="man-pushup-v2.mp4">Man push-ups v2</option>
+    <option value="woman-jumpsquat-v2.mp4">Woman jump squats v2</option>
   </select>
   <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">Interval
     <select id="interval">
@@ -83,7 +100,24 @@ const WORKOUTS=[
   {name:'High knees',file:'highknees.mp4',reward:0.4},
   {name:'Mountain climbers',file:'climbers.mp4',reward:0.4},
   {name:'Walking lunges',file:'lunges.mp4',reward:0.5},
-  {name:'Sprint form',file:'sprint.mp4',reward:0.3}
+  {name:'Sprint form',file:'sprint.mp4',reward:0.3},
+  {name:'Recovery jog',file:'recovery.mp4',reward:0.2},
+  {name:'Hill sprint',file:'hillsprint.mp4',reward:0.6},
+  {name:'Jump squats',file:'jumpsquat.mp4',reward:0.5},
+  {name:'Push-ups',file:'pushup.mp4',reward:0.4},
+  {name:'Skater jumps',file:'skater.mp4',reward:0.5},
+  {name:'Calf raises',file:'calf.mp4',reward:0.3},
+  {name:'Box jumps',file:'boxjump.mp4',reward:0.5},
+  {name:'Plank',file:'plank.mp4',reward:0.4},
+  {name:'Arm circles',file:'arms.mp4',reward:0.2},
+  {name:'Couple run',file:'couple-run.mp4',reward:0.6},
+  {name:'Man burpees',file:'man-burpee.mp4',reward:0.5},
+  {name:'Woman high knees',file:'woman-highknees.mp4',reward:0.4},
+  {name:'Couple lunges',file:'couple-lunges.mp4',reward:0.5},
+  {name:'Man sprint v2',file:'man-sprint-v2.mp4',reward:0.6},
+  {name:'Woman high knees v2',file:'woman-highknees-v2.mp4',reward:0.4},
+  {name:'Man push-ups v2',file:'man-pushup-v2.mp4',reward:0.4},
+  {name:'Woman jump squats v2',file:'woman-jumpsquat-v2.mp4',reward:0.5}
 ];
 let path=[],polyLine=null,claims=[],watchId=null,totalDist=0,intervalTimer=null,address=null,currentWorkout=null;
 const status=document.getElementById('status'),rewardEl=document.getElementById('reward'),walletEl=document.getElementById('wallet');
