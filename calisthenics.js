@@ -14,6 +14,22 @@ function playTrack(i){const list=musicList();if(!list.length)return say('Add ins
 function musicNext(){const list=musicList();if(!list.length)return;playTrack(music.shuffle?Math.floor(Math.random()*list.length):music.index+1);}
 audio.addEventListener('ended',()=>musicNext());
 audio.addEventListener('pause',()=>{music.playing=false;});
+let planner={goal:'strength',days:3,weeks:4,start:'',preview:null};
+function nextMonday(){const d=new Date();d.setDate(d.getDate()+(((8-d.getDay())%7)||7));return E.dateKey(d);}
+function plannerPanel(p){
+ if(!planner.start)planner.start=nextMonday();
+ const goalOpts=Object.entries(E.goals).map(([k,g])=>'<option value="'+k+'"'+(planner.goal===k?' selected':'')+'>'+html(g.label)+'</option>').join('');
+ const dayOpts=[2,3,4,5].map(n=>'<option value="'+n+'"'+(planner.days===n?' selected':'')+'>'+n+' days a week</option>').join('');
+ const weekOpts=[[1,'1 week'],[2,'2 weeks'],[4,'4 weeks (about a month)']].map(([n,l])=>'<option value="'+n+'"'+(planner.weeks===n?' selected':'')+'>'+l+'</option>').join('');
+ const pv=planner.preview;
+ const room=pv?p.schedule.length+pv.length<=365:true;
+ return '<article class="card cali-planner"><div class="panel-head"><div><p class="sec">START A PROGRAM</p><h2>Build my calendar</h2></div><span class="model-tag">Experience: '+E.levels[opts.level]+'</span></div>'+
+ '<p class="mute small">Choose a goal and schedule. Each workout is built from your equipment and experience, and targets rise week by week.</p>'+
+ '<div class="cali-fields"><label>Goal<select id="caliGoal">'+goalOpts+'</select></label><label>Schedule<select id="caliDays">'+dayOpts+'</select></label><label>Length<select id="caliWeeks">'+weekOpts+'</select></label><label>Start date<input id="caliStart" type="date" value="'+html(planner.start)+'"></label></div>'+
+ button('previewPlan','Preview plan','','pri')+
+ (pv?(pv.length?'<ol class="cali-playlist">'+pv.map(x=>'<li><strong>'+html(dateLabel(x.date))+'</strong> · '+html(x.name)+' · ~'+E.minutes(x.items)+' min</li>').join('')+'</ol>'+(room?button('addPlan','Add '+pv.length+' workouts to calendar','','pri'):'<p class="small mute">The calendar holds 365 entries. Remove some first.</p>')+button('discardPlan','Discard'):'<p class="mute small">No workouts fit these settings. Add equipment or lower the experience level.</p>'):'')+
+ '</article>';
+}
 function stageVideo(e){const f=E.videos(e.id);return f.length?'<div class="cali-videobox"><video class="cali-follow" autoplay loop muted playsinline preload="auto" src="'+html(f[0])+'" aria-label="'+html(e.name)+' follow-along video"></video></div>':'';}
 function musicPanel(){const list=musicList();return '<article class="card cali-music"><div class="panel-head"><h3>Instrumentals</h3><span class="model-tag">'+list.length+' tracks</span></div>'+
 '<label class="cali-field">Add instrumentals from this device<input type="file" accept="audio/*" multiple data-cali-files></label>'+
@@ -61,7 +77,7 @@ function render(){
  root.innerHTML='<div class="cali-tabs" role="group" aria-label="Calisthenics lab">'+tabs.map(([key,title])=>'<button type="button" data-cali="tab" data-tab="'+key+'" aria-pressed="'+(tab===key)+'">'+title+'</button>').join('')+'</div>'+
  '<p id="caliStatus" class="cali-status" role="status">'+html(message)+'</p>'+
  (p.active?guided(p.active)+musicPanel():'')+
- (tab==='builder'?builder(p):tab==='programs'?library(p):tab==='calendar'?calendar(p,stats):analytics(stats));
+ (tab==='builder'?builder(p):tab==='programs'?library(p):tab==='calendar'?calendar(p,stats)+plannerPanel(p):analytics(stats));
  placeClock();
 }
 function placeClock(){const box=root.querySelector('.cali-videobox'),c=root.querySelector('#caliClock');if(box&&c&&c.parentElement!==box)box.appendChild(c);}
@@ -115,6 +131,7 @@ function schedule(){if(!E.validRoutine(draft))return say('Build a routine before
 root.addEventListener('input',e=>{if(e.target.id==='caliName')draft.name=e.target.value;});
 root.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='caliGoal'||t.id==='caliDays'||t.id==='caliWeeks'||t.id==='caliStart'){if(t.id==='caliGoal')planner.goal=t.value;else if(t.id==='caliDays')planner.days=Number(t.value);else if(t.id==='caliWeeks')planner.weeks=Number(t.value);else planner.start=t.value||nextMonday();planner.preview=null;render();return;}
  if(t.matches&&t.matches('[data-cali-files]')){for(const f of t.files)music.local.push({title:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)});render();return;}
  if(t.id==='caliLevel'){opts.level=Number(t.value);render();}
  else if(t.id==='caliFocus'){opts.focus=t.value;}
@@ -127,7 +144,10 @@ root.addEventListener('change',e=>{
 root.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-cali]');if(!b||b.disabled)return;const {cali:act,id,index,dir}=b.dataset;let p=profile(),a=p.active;
  try{
- if(act==='musicToggle'){if(music.playing){audio.pause();music.playing=false;render();}else if(audio.src){audio.play().then(()=>{music.playing=true;render();}).catch(()=>say('Press play to start the music.'));}else playTrack(Math.max(0,music.index));}
+ if(act==='previewPlan'){try{planner.preview=E.plan({goal:planner.goal,level:opts.level,days:planner.days,weeks:planner.weeks,start:planner.start,equipment:opts.equipment,duration:opts.duration});say(planner.preview.length?'Preview ready. Review the workouts, then add them to your calendar.':'No workouts fit these settings. Add equipment or lower the experience level.');}catch(err){say(err.message);}render();}
+ else if(act==='discardPlan'){planner.preview=null;render();}
+ else if(act==='addPlan'){const pv=planner.preview;if(!pv?.length)return;const data=clone(profile());if(data.schedule.length+pv.length>365)return say('The calendar holds 365 entries. Remove some first.');data.schedule.push(...pv.map(x=>({...clone(x),id:uid()})));if(commit(data)){planner.preview=null;selectedDate=pv[0].date;month=new Date(pv[0].date+'T12:00:00');say('Program added to your calendar.');tab='calendar';render();}}
+ else if(act==='musicToggle'){if(music.playing){audio.pause();music.playing=false;render();}else if(audio.src){audio.play().then(()=>{music.playing=true;render();}).catch(()=>say('Press play to start the music.'));}else playTrack(Math.max(0,music.index));}
  else if(act==='musicNext')musicNext();
  else if(act==='musicPrev')playTrack(music.index-1);
  else if(act==='musicShuffle'){music.shuffle=!music.shuffle;render();}

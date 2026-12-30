@@ -190,7 +190,19 @@ const programs=[
  routine('Suspension full body',1,'Bodyweight pulls, pushes and core work with suspension straps.',[['Suspension row',3,10,60],['Suspension push-up',3,8,60],['Suspension hamstring curl',2,8,60],['Suspension plank',2,30,45]]),
  routine('Medicine ball power',1,'Short intervals and throws with a medicine ball.',[['Medicine ball slam',4,30,45],['Medicine ball chest pass',3,12,45],['Medicine ball squat to press',3,10,60],['Medicine ball russian twist',2,16,30]]),
  routine('Foam roll recovery',0,'Easy self-massage for calves, back, quads and glutes.',[['Foam roll calves',1,45,15],['Foam roll back',1,60,15],['Foam roll quads',1,45,15],['Foam roll glutes',1,45,15]]),
- routine('Ankle weight legs',0,'Light added-load leg and glute work.',[['Ankle weight hip abduction',2,12,45],['Ankle weight donkey kick',2,12,45],['Ankle weight leg raise',2,12,45]])
+ routine('Ankle weight legs',0,'Light added-load leg and glute work.',[['Ankle weight hip abduction',2,12,45],['Ankle weight donkey kick',2,12,45],['Ankle weight leg raise',2,12,45]]),
+ routine('Push strength A',1,'Heavier push work with dips and a plank finisher.',[['Diamond push-up',3,5,75],['Pike push-up',3,6,75],['Bench dip',3,8,60],['Forearm plank',2,20,60]]),
+ routine('Push strength B',1,'Angled push-ups and a hold for shoulder control.',[['Incline push-up',3,10,60],['Archer push-up',2,4,75],['Hindu push-up',2,6,75]]),
+ routine('Pull strength A',1,'Rows, negatives and rear-shoulder work.',[['Inverted row',3,8,75],['Negative pull-up',3,4,90],['Prone Y raise',2,10,45]]),
+ routine('Pull strength B',2,'Pull-up progression with ring rows.',[['Pull-up',4,5,90],['Chin-up',3,5,90],['Ring row',3,8,75]]),
+ routine('Leg strength A',1,'Split squats and bridges for lower-body strength.',[['Split squat',3,8,60],['Glute bridge',3,12,45],['Single-leg heel raise',3,12,45]]),
+ routine('Leg strength B',2,'Single-leg and hamstring strength.',[['Pistol squat progression',3,4,90],['Nordic hamstring curl',3,5,90],['Side lunge',3,8,60]]),
+ routine('Core strength',1,'Trunk strength through holds and controlled raises.',[['Hollow body hold',3,20,45],['Ab wheel rollout',3,6,75],['Hanging leg raise',2,5,90]]),
+ routine('Conditioning intervals A',1,'Work-to-rest intervals for conditioning.',[['Burpee',4,30,30],['Jump squat',3,25,45],['Jumping jacks',3,30,30]]),
+ routine('Conditioning intervals B',2,'Harder floor intervals for conditioning.',[['Bear crawl',4,25,30],['Plank jacks',3,25,30],['Skater jump',3,25,45]]),
+ routine('Daily mobility 10',0,'A short daily session for hips, back and shoulders.',[['Cat-cow',1,25,15],['Thoracic rotation',1,25,15],['Half-kneeling hip stretch',1,25,15],['Seated hamstring stretch',1,25,15],['Doorway pec stretch',1,25,15]]),
+ routine('Beginner full-body A',0,'Gentle full-body strength for a first month.',[['Wall push-up',2,10,60],['Glute bridge',2,12,60],['Dead bug',2,8,45],['Bodyweight squat',2,10,60]]),
+ routine('Beginner full-body B',0,'Second beginner session with knee push-ups and step-ups.',[['Knee push-up',2,8,60],['Step-up',2,10,60],['Prone Y raise',2,10,45],['Side plank',2,15,45]])
 ];
 const skills=[
  {name:'Push-up',ids:['Wall push-up','Knee push-up','Push-up','Close-grip push-up'],goals:[12,10,12,8]},
@@ -288,5 +300,25 @@ const media={
  'cali-skater-jump':['skater-real.mp4','man-skater-real.mp4']
 };
 const videos=id=>(media[id]||[]).slice();
-return {exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validActive,validClock,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
+const goals={strength:{label:'Build strength',cycle:['push','legs','pull','core']},conditioning:{label:'Conditioning',cycle:['interval','full','interval','core']},mobility:{label:'Mobility and recovery',cycle:['mobility','warmup','mobility','full']},general:{label:'General fitness',cycle:['full','interval','full','mobility']}};
+const focusName={push:'Push',pull:'Pull',legs:'Legs',core:'Core',full:'Full body',interval:'Intervals',warmup:'Warm-up',mobility:'Mobility'};
+const dayPatterns={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]};
+function plan(opts){
+ const {goal,level,days,weeks,start,equipment,duration=30}=opts;
+ if(!goals[goal]||!Number.isInteger(level)||level<0||level>2||!dayPatterns[days]||![1,2,4].includes(weeks)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Array.isArray(equipment)||!Number.isInteger(duration)||duration<5||duration>60)throw Error('Invalid program settings');
+ const base=new Date(start+'T12:00:00');if(isNaN(base))throw Error('Invalid start date');
+ const cycle=goals[goal].cycle,out=[];
+ for(let w=0;w<weeks;w++){
+  dayPatterns[days].forEach((offset,i)=>{
+   const focus=cycle[(w*days+i)%cycle.length];
+   const r=generate({level,focus,duration,equipment});
+   if(!r.items.length)return;
+   const date=dateKey(new Date(base.getFullYear(),base.getMonth(),base.getDate()+7*w+offset));
+   const items=r.items.map(s=>{const e=byId(s.id),bump=w*(e.mode==='reps'?1:5),cap=e.mode==='reps'?60:180;return {...s,target:Math.min(cap,s.target+bump)};});
+   out.push({id:'plan-'+date+'-'+out.length,date,name:goals[goal].label+' · '+focusName[focus]+' · week '+(w+1),items});
+  });
+ }
+ return out;
+}
+return {goals,plan,exercises:rows,byId,levels,equip,allowed,generate,programs,skills,stats,validData,validActive,validClock,validRoutine,validStep,defaults,nextSet,session,step,minutes,unit,dateKey,videos};
 });

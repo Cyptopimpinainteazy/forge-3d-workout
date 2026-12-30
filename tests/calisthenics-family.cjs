@@ -13,8 +13,8 @@ test('every demo video maps to a real catalog exercise and an existing file',()=
   assert.deepEqual(E.videos('no-such-exercise'),[]);
   assert.ok(ids.has('cali-push-up'));
 });
-test('120 entries have unique IDs and 45 valid editable routines',()=>{
- assert.equal(E.exercises.length,120);assert.equal(new Set(E.exercises.map(e=>e.id)).size,120);assert.equal(E.programs.length,45);
+test('120 entries have unique IDs and 57 valid editable routines',()=>{
+ assert.equal(E.exercises.length,120);assert.equal(new Set(E.exercises.map(e=>e.id)).size,120);assert.equal(E.programs.length,57);
  assert.ok(E.programs.every(E.validRoutine));
 });
 test('generator respects equipment, difficulty, injuries, exclusions, and time budget',()=>{
@@ -73,4 +73,15 @@ test('new profile data survives existing AES-GCM and plaintext backup format',as
  const corrupt=structuredClone(state);corrupt.profile.calisthenics.active.records=[record(0,0,999)];
  assert.throws(()=>c.forgeRestore(storage,{version:1,data:{'forge3d.state.v1':JSON.stringify(corrupt)}}));
  assert.deepEqual(JSON.parse(storage.getItem('forge3d.state.v1')),state);
+});
+
+test('start-program planner fills valid dated workouts with rising targets across weeks',()=>{
+  const w1=E.plan({goal:'strength',level:0,days:3,weeks:1,start:'2027-01-04',equipment:['floor'],duration:30});
+  const w4=E.plan({goal:'strength',level:0,days:3,weeks:4,start:'2027-01-04',equipment:['floor'],duration:30});
+  assert.equal(w1.length,3);assert.equal(w4.length,12);
+  assert.ok(w4.every(E.validRoutine));
+  assert.equal(new Set(w4.map(x=>x.id)).size,12);
+  assert.deepEqual(w1.map(x=>x.date),['2027-01-04','2027-01-06','2027-01-08']);
+  assert.throws(()=>E.plan({goal:'nope',level:0,days:3,weeks:1,start:'2027-01-04',equipment:['floor']}));
+  assert.throws(()=>E.plan({goal:'strength',level:0,days:3,weeks:3,start:'2027-01-04',equipment:['floor']}));
 });
