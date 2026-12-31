@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FORGE 4.3 — Project Superhuman X3</title>
-<meta name="claude:search" content="FORGE 3D is a workout planner and logger with a clickable 3D body whose muscles light up by recovery state. It generates split-based weekly routines, estimates one-rep max for progressive overload, adapts to set effort ratings, schedules deloads, and manages gym equipment and plate inventories. Other names: lifting tracker, strength log, gym workout app.">
+<title>Project Superhuman X3</title>
+<meta name="claude:search" content="X3 3D is a workout planner and logger with a clickable 3D body whose muscles light up by recovery state. It generates split-based weekly routines, estimates one-rep max for progressive overload, adapts to set effort ratings, schedules deloads, and manages gym equipment and plate inventories. Other names: lifting tracker, strength log, gym workout app.">
 <style>
 :root{--bg:#0b0e14;--panel:#141a24;--line:#243042;--text:#e8edf5;--mute:#8a96aa;--acc:#ff5a36;--ok:#3ddc84;--warn:#ffc857;--bad:#ff4d4d;--idle:#3a4456}
 *{box-sizing:border-box}
@@ -68,10 +68,11 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 .hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#20252c,#211a17)}
 .hero h1{font-size:clamp(24px,4vw,38px);margin:4px 0}.eyebrow{color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.17em}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.metric strong{display:block;font-size:25px;color:var(--acc)}
 #viewer{height:460px;background:radial-gradient(ellipse,#29303a,#101318 70%)}.item{background:#101318;border-radius:12px;padding:14px}.set.done{background:#183126}.card canvas{max-width:100%}.card{overflow-wrap:anywhere}#sessionCard .pri{font-weight:800}#status{font-size:12px}.set input{min-width:0}.set button{min-height:36px}
-@media(max-width:700px){header{padding:12px 16px}main{padding:12px 12px 90px}#nav{position:fixed;bottom:0;left:0;right:0;background:#14181f;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px max(8px,env(safe-area-inset-bottom));gap:3px;border-top:1px solid var(--line)}#nav button{padding:8px 2px;font-size:12px}.hero{padding:16px}.metric{padding:10px}.metric strong{font-size:20px}#viewer{height:340px}.card{padding:14px}.grid2>div{min-width:0}#v-today .grid2>div:nth-child(2){grid-row:1}.set{gap:3px}.set input{padding:4px}.eff button{padding:3px}.hero button{width:100%}}
+@media(max-width:700px){header{padding:12px 16px}main{padding:12px 12px 90px}#nav{position:fixed;bottom:0;left:0;right:0;background:#14181f;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 4px max(8px,env(safe-area-inset-bottom));gap:3px;border-top:1px solid var(--line)}#nav button{padding:8px 2px;font-size:12px}.hero{padding:16px}.metric{padding:10px}.metric strong{font-size:20px}#viewer{height:340px}.card{padding:14px}.grid2>div{min-width:0}#v-today .grid2>div:nth-child(2){grid-row:1}.set{gap:3px}.set input{padding:4px}.eff button{padding:3px}.hero button{width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="forge.css">
+<link rel="stylesheet" href="territory.css?v=1">
 <script src="anatomy.js?v=5"></script>
 <script src="ux-engine.js?v=1"></script>
 <script src="calisthenics-engine.js?v=6"></script>
@@ -88,13 +89,14 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="app-header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">F<span>×</span></span><span>FORGE<span class="version">4.3</span><small>PROJECT SUPERHUMAN X3</small></span></div>
+  <div class="brand"><img class="brand-logo" src="logo.svg" width="38" height="38" alt=""><span>PROJECT SUPERHUMAN<span class="version">X3</span><small>Train · Claim · Level up</small></span></div>
   <nav id="nav" aria-label="Primary navigation">
     <button class="on" data-v="today" aria-current="page"><span aria-hidden="true">◈</span>Command<span class="nav-extra"> Center</span></button>
     <button data-v="training"><span aria-hidden="true">▰</span>Training</button>
     <button data-v="recovery"><span aria-hidden="true">✚</span>Recovery</button>
     <button data-v="progress"><span aria-hidden="true">↗</span>Evolution</button>
     <button data-v="arena"><span aria-hidden="true">⬡</span>Arena</button>
+    <button data-v="territory"><span aria-hidden="true">◎</span>Territory</button>
   </nav>
   <div class="header-right"><span class="status-light" aria-hidden="true"></span><span id="status" role="status" aria-live="polite">Initializing</span></div>
 </header>
@@ -124,14 +126,14 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
     <div class="command-side">
       <article class="card mission-card"><p class="sec">DAILY OBJECTIVE</p><h2 id="missionText">Build your first training plan.</h2><p class="mute" id="missionDetail">Set your goals and equipment to unlock a personalized training week.</p><button class="pri wide" id="missionBtn">Create training plan <span aria-hidden="true">↗</span></button><div class="mini-objectives" id="dailyObjectives"></div></article>
       <article class="card check-card"><div class="panel-head"><div><p class="sec">RECOVERY LAB</p><h2>Daily check-in</h2></div><span class="model-tag" id="checkTag">Not logged</span></div><p class="mute" id="checkSummary">Record sleep, energy, soreness and stress.</p><button class="wide" data-go="recovery">Open recovery</button></article>
-      <article class="card intelligence-card"><div id="forgeCoachPanel" aria-live="polite"></div><button class="pri" data-go="coach">Open FORGE COACH</button></article>
+      <article class="card intelligence-card"><div id="forgeCoachPanel" aria-live="polite"></div><button class="pri" data-go="coach">Open X3 COACH</button></article>
     </div>
   </div>
-  <div class="utility-bar"><button class="pri" data-go="coach">FORGE COACH</button><button class="pri" data-go="train">FORGE TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button><button data-go="account">Account &amp; sync</button><a class="gen-utility-link" href="./welcome.html">Membership</a></div>
+  <div class="utility-bar"><button class="pri" data-go="coach">X3 COACH</button><button class="pri" data-go="train">X3 TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Training plan</button><button data-go="gyms">Equipment &amp; gyms</button><button data-go="log">History &amp; backups</button><button data-go="account">Account &amp; sync</button><a class="gen-utility-link" href="./welcome.html">Membership</a></div>
 </section>
 <!-- TRAINING -->
 <section class="view" id="v-training" aria-labelledby="trainingTitle">
-  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="coach">Personal coach</button><button class="pri" data-go="train">FORGE TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
+  <div class="screen-heading"><div><p class="eyebrow">WORKOUT CONTROL</p><h1 id="trainingTitle">Training<span class="accent">.</span></h1><p class="mute">Plan, execute and log your training.</p></div><div class="row"><button class="pri" data-go="coach">Personal coach</button><button class="pri" data-go="train">X3 TRAIN</button><button data-go="timed">Timed workouts</button><button data-go="calisthenics">Calisthenics lab</button><button data-go="plan">Edit training plan</button><button data-go="gyms">Gym setup</button></div></div>
   <div class="training-grid">
     <div><div class="card" id="sessionCard"></div><div class="card" id="trainingPlanPrompt"><h3>Training plan</h3><p class="mute">Configure a split, goals and available equipment.</p><button class="pri" data-go="plan">Open planner</button></div></div>
     <div><article class="card demo-card"><p class="sec">MOVEMENT STUDIO</p><h2>Exercise demonstrations</h2><p class="mute small">Animated movement references, not individualized form instructions.</p><label class="f">Movement<select id="demoMove"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Biceps curl</option><option value="hinge">Hip hinge</option><option value="press">Overhead press</option><option value="row">Bent-over row</option></select></label><canvas id="demoCanvas" width="440" height="280" aria-label="Animated movement schematic"></canvas><div class="row"><button id="demoPlay" class="pri">Play demo</button><button id="demoReset">Reset</button><label class="f demo-speed">Speed<select id="demoSpeed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label></div><p id="demoCue" class="mute small"></p></article><div id="visionHost"></div></div>
@@ -139,15 +141,33 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 </section>
 <!-- GENESIS -->
 <section class="view" id="v-genesis" aria-labelledby="genesisTitle">
- <div class="screen-heading"><div><p class="eyebrow">FORGE 4.1 · GENESIS</p><h1 id="genesisTitle">Athlete setup<span class="accent">.</span></h1><p class="mute">Build a program that fits your life.</p></div><button data-go="today">Command Center</button></div>
+ <div class="screen-heading"><div><p class="eyebrow">X3 4.1 · GENESIS</p><h1 id="genesisTitle">Athlete setup<span class="accent">.</span></h1><p class="mute">Build a program that fits your life.</p></div><button data-go="today">Command Center</button></div>
  <div id="genesisRoot"></div>
 </section>
 <section class="view" id="v-timed" aria-labelledby="timedTitle">
  <div class="screen-heading"><div><p class="eyebrow">SESSION CLOCK</p><h1 id="timedTitle">Timed workouts<span class="accent">.</span></h1><p class="mute">Intervals, holds, preparation and mobility.</p></div><button data-go="training">Back to training</button></div>
  <div id="timedRoot"></div>
 </section>
+<section class="view" id="v-territory" aria-labelledby="territoryTitle">
+ <div class="screen-heading"><div><p class="eyebrow">RUN TERRITORY</p><h1 id="territoryTitle">Territory<span class="accent">.</span></h1><p class="mute">Run a loop to claim the streets. Intervals appear along the way. Rewards are simulated, not redeemable tokens.</p></div></div>
+ <div class="tz-wrap">
+  <div class="tz-bar"><span id="tz-wallet">Node: not connected</span><button id="tz-connect" type="button">Connect wallet</button><span class="tz-reward" id="tz-reward" data-value="0">0.00 simulated $X3</span><span class="tz-coins" id="tz-coins">Coins 0</span></div>
+  <div id="tz-map" class="tz-map" aria-label="Territory map"></div>
+  <video id="tz-demo" class="tz-demo" controls loop muted playsinline></video>
+  <div class="tz-prompt" id="tz-prompt"><strong id="tz-promptText"></strong><div class="tz-row"><button id="tz-done" class="ok" type="button">Done</button><button id="tz-skip" type="button">Skip</button></div></div>
+  <div class="tz-controls">
+   <div class="tz-colors" id="tz-colors" role="group" aria-label="Your land colour"></div>
+   <button id="tz-start" class="pri" type="button">Start run</button>
+   <button id="tz-stop" type="button">Claim loop</button>
+   <button id="tz-sign" type="button">Sign proof</button>
+   <button id="tz-clear" type="button">Clear</button>
+   <select id="tz-videoSel" aria-label="Form demo"></select>
+   <label class="small mute">Interval <select id="tz-interval" aria-label="Interval length"><option value="30">30s</option><option value="60" selected>60s</option><option value="90">90s</option></select></label>
+  </div>
+  <p class="tz-status" id="tz-status" role="status">Land value rises each time it is claimed. Coins you collect inside land you win are added to its value. Rewards are simulated and have no monetary value.</p>
+ </section>
 <section class="view" id="v-account" aria-labelledby="accountTitle">
- <div class="screen-heading"><div><p class="eyebrow">ATHLETE ACCOUNT</p><h1 id="accountTitle">Account &amp; sync<span class="accent">.</span></h1><p class="mute">Train locally, or save an encrypted backup to a connected FORGE server.</p></div><button data-go="today">Command Center</button></div>
+ <div class="screen-heading"><div><p class="eyebrow">ATHLETE ACCOUNT</p><h1 id="accountTitle">Account &amp; sync<span class="accent">.</span></h1><p class="mute">Train locally, or save an encrypted backup to a connected FORGE server.</p></div><button data-v="affiliate">Gear &amp; partners</button><button data-go="today">Command Center</button></div>
  <div id="accountRoot"></div>
 </section>
 <!-- ORIGINAL BODYWEIGHT TRAINING LAB -->
@@ -156,6 +176,7 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
  <div class="screen-heading"><div><p class="eyebrow">FORGE TRAIN · 4.1</p><h1 id="trainTitle">Workout player<span class="accent">.</span></h1><p class="mute">Timed intervals, alternating supersets and guided execution.</p></div><div class="row"><button data-go="calisthenics">Open / resume guided player</button><button data-go="training">Training</button></div></div>
  <div id="trainRoot"></div>
 </section>
+<section class="view" id="v-affiliate" aria-labelledby="affiliateTitle"><div class="screen-heading"><div><p class="eyebrow">GEAR &amp; PARTNERS</p><h1 id="affiliateTitle">Gear<span class="accent">.</span></h1><p class="mute">Equipment and tools we use or recommend for the programs in this app.</p></div><button data-go="account">Back to account</button></div><p class="small mute">Some links are affiliate links. X3 may earn a commission at no extra cost to you. Only gear we would recommend is listed.</p><div class="grid2 aff-grid"><article class="card aff-card"><p class="eyebrow">Home training</p><h3>Pull-up bar</h3><p class="mute small">Doorway or wall-mounted bar for pull-ups, hangs and inverted rows.</p><button type="button" disabled data-aff="Pull-up bar">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Home training</p><h3>Gymnastic rings</h3><p class="mute small">Adjustable straps for dips, rows and rings work.</p><button type="button" disabled data-aff="Gymnastic rings">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Warm-up</p><h3>Resistance bands</h3><p class="mute small">Light to heavy loops for warm-ups, rows and mobility.</p><button type="button" disabled data-aff="Resistance bands">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Strength</p><h3>Adjustable dumbbells</h3><p class="mute small">Space-saving weights for presses, rows and squats.</p><button type="button" disabled data-aff="Adjustable dumbbells">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Conditioning</p><h3>Jump rope</h3><p class="mute small">Cheap conditioning for interval days.</p><button type="button" disabled data-aff="Jump rope">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Recovery</p><h3>Foam roller</h3><p class="mute small">Recovery between hard sessions.</p><button type="button" disabled data-aff="Foam roller">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Nutrition</p><h3>Protein powder</h3><p class="mute small">Simple protein to hit daily targets after training.</p><button type="button" disabled data-aff="Protein powder">Affiliate link not set yet</button></article><article class="card aff-card"><p class="eyebrow">Hydration</p><h3>Water bottle with time marks</h3><p class="mute small">Helps track daily water intake.</p><button type="button" disabled data-aff="Water bottle with time marks">Affiliate link not set yet</button></article></div></section>
 <section class="view" id="v-calisthenics" aria-labelledby="caliTitle">
   <div class="screen-heading"><div><p class="eyebrow">BODYWEIGHT TRAINING</p><h1 id="caliTitle">Calisthenics<span class="accent">.</span></h1><p class="mute">Build routines, practice skills and log guided sessions.</p></div><button data-go="training">Back to training</button></div>
   <div id="caliRoot"></div>
@@ -173,7 +194,7 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
  <article class="card arena-missions"><p class="sec">ACTIVE CHALLENGES</p><div id="arenaPanel"></div></article>
  <div id="dominionHost" aria-label="Online family arena"></div>
  <section aria-label="Offline family scorecards"><h2 class="sec">OFFLINE FAMILY SCORECARDS</h2><div id="familyHost"></div></section>
- <article class="card"><h2>Territory training</h2><p class="mute">Optional GPS interval and territory prototype. Rewards are simulated, not redeemable tokens.</p><a href="./territory-depin.html">Open DePIN Territory</a></article>
+ <article class="card"><h2>Territory training</h2><p class="mute">Run a GPS loop to claim streets, with timed form intervals along the way. Rewards are simulated, not redeemable tokens.</p><button type="button" data-v="territory" class="pri">Open Territory</button></article>
 </section>
 
 <!-- PLAN -->
@@ -368,7 +389,7 @@ button,input,select{min-height:44px}button{border-radius:10px}button.pri{color:#
 <!-- LOG -->
 <section class="view" id="v-log"><div class="screen-heading"><div><p class="eyebrow">PROJECT SUPERHUMAN X3</p><h1>History & backups<span class="accent">.</span></h1><p class="mute">Review sessions and manage your local data.</p></div><button data-go="today">Command Center</button></div>
   <div class="card">
-    <h3>Session history</h3><p class="small mute">Older FORGE UX backups can be restored here. <a href="./legacy/ux-overhaul/index.html">Open archived UX application</a> (separate legacy records).</p>
+    <h3>Session history</h3><p class="small mute">Older X3 UX backups can be restored here. <a href="./legacy/ux-overhaul/index.html">Open archived UX application</a> (separate legacy records).</p>
     <div id="logTable" class="small"></div>
   </div>
   <div class="card">
@@ -412,7 +433,7 @@ async function forgeKey(password,salt){const key=await crypto.subtle.importKey('
 async function forgeEncrypt(b,password){if(typeof password!=='string'||password.length<12)throw Error('Use at least 12 characters');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},await forgeKey(password,salt),new TextEncoder().encode(JSON.stringify(b)));return {version:2,salt:forgeEncode(salt),iv:forgeEncode(iv),ciphertext:forgeEncode(new Uint8Array(ciphertext))};}
 async function forgeDecrypt(b,password){if(!b||b.version!==2||typeof password!=='string'||typeof b.ciphertext!=='string'||b.ciphertext.length>16000000||typeof b.salt!=='string'||b.salt.length!==24||typeof b.iv!=='string'||b.iv.length!==16)throw Error('Invalid encrypted backup');const salt=forgeDecode(b.salt),iv=forgeDecode(b.iv);if(salt.length!==16||iv.length!==12)throw Error('Invalid encrypted backup');const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv},await forgeKey(password,salt),forgeDecode(b.ciphertext));return JSON.parse(new TextDecoder().decode(raw));}
 </script>
-<script>try{forgeRecover(localStorage);}catch(e){document.body.innerHTML='';const p=document.createElement('p');p.textContent='FORGE recovery blocked: '+e.message+'. Preserve browser data and free storage before reloading.';document.body.append(p);throw e;}</script>
+<script>try{forgeRecover(localStorage);}catch(e){document.body.innerHTML='';const p=document.createElement('p');p.textContent='X3 recovery blocked: '+e.message+'. Preserve browser data and free storage before reloading.';document.body.append(p);throw e;}</script>
 <script id="arena-engine">
 function arenaMissions(sessions,recovery,now=new Date()){
  const day=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
@@ -1044,7 +1065,7 @@ function renderToday(){
   const coach=forgeCoach(S.sessions,check.status==='low'?0:avg,activeGym().id);
   $('recoveryResult').textContent=check.status==='low'?'Check-in suggests taking it easier today. Consider rest or light activity.':check.status==='normal'?'Check-in saved: no low-recovery flags. This is not medical clearance.':'No check-in for today.';
   const panel=$('forgeCoachPanel');panel.replaceChildren();
-  const heading=document.createElement('b');heading.textContent='FORGE COACH · LOCAL INTELLIGENCE';panel.append(heading);
+  const heading=document.createElement('b');heading.textContent='X3 COACH · LOCAL INTELLIGENCE';panel.append(heading);
   const advice=document.createElement('p');advice.textContent=coach.recovery==='low'?'Estimated recovery is low. Consider rest or a lighter session.':coach.recovery==='unknown'?'Log workouts to establish a recovery baseline.':'Estimated recovery is adequate; check how you feel before training.';panel.append(advice);
   for(const lift of coach.lifts.slice(0,6)){const line=document.createElement('p');line.textContent=lift.name+': '+({increase:'Consider the smallest available weight increase if form is solid.',reduce:'Consider a lighter load or fewer reps.',hold:'Maintain load and focus on controlled reps.'}[lift.action]);panel.append(line);}
 
@@ -1490,7 +1511,7 @@ function jointAngle(a,b,c){const x=a.x-b.x,y=a.y-b.y,u=c.x-b.x,v=c.y-b.y,d=Math.
 function repStep(s,angle,low,high){let {phase,reps}=s;if(!Number.isFinite(angle))return {phase:'unknown',reps};if(angle>=high){if(phase==='down')reps++;phase='up';}else if(angle<=low&&phase==='up')phase='down';return {phase,reps};}
 </script>
 <script>
-(()=>{const panel=document.createElement('section');panel.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';panel.innerHTML='<h2>EXERCISE VISION · BETA</h2><p>Choose an exercise and stand sideways with the full relevant joints visible. Camera frames are processed locally; model files download from a CDN.</p><label>Exercise <select id="visionExercise"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Curl</option></select></label> <button id="visionStart">Start camera</button> <button id="visionStop">Stop</button><video muted playsinline style="width:100%;max-width:480px;display:block"></video><p id="visionStatus" role="status">Camera off</p><p id="visionCount">Reps: 0</p><p>Angle-based estimates only; not a safety or form certification.</p>';document.getElementById('recoveryForm').after(panel);const q=s=>panel.querySelector(s),video=q('video'),status=q('#visionStatus'),count=q('#visionCount');let stream,pose,frame,epoch=0,state={phase:'unknown',reps:0},busy=false;const stop=()=>{epoch++;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;status.textContent='Camera off';q('#visionStart').disabled=false;};q('#visionStop').onclick=stop;window.addEventListener('pagehide',stop);q('#visionExercise').onchange=()=>{state={phase:'unknown',reps:0};count.textContent='Reps: 0';};q('#visionStart').onclick=async()=>{const id=++epoch;q('#visionStart').disabled=true;state={phase:'unknown',reps:0};count.textContent='Reps: 0';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS or localhost and browser permission.');status.textContent='Loading pose model…';if(!window.Pose)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js';s.onload=resolve;s.onerror=()=>reject(Error('Pose model script unavailable'));document.head.append(s);});if(id!==epoch)return;pose??=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:0.6,minTrackingConfidence:0.6});pose.onResults(r=>{if(id!==epoch)return;const squat=q('#visionExercise').value==='squat',sets=squat?[[23,25,27],[24,26,28]]:[[11,13,15],[12,14,16]],p=r.poseLandmarks;const side=sets.map(s=>s.map(i=>p?.[i])).filter(s=>s.every(v=>v&&v.visibility>=0.65)).sort((a,b)=>b.reduce((n,v)=>n+v.visibility,0)-a.reduce((n,v)=>n+v.visibility,0))[0];const angle=side?jointAngle(...side.map(v=>({x:v.x*video.videoWidth,y:v.y*video.videoHeight}))):null;state=repStep(state,angle,squat?100:90,155);count.textContent='Reps: '+state.reps;status.textContent=angle===null?'Tracking lost — reposition camera.':'Joint angle: '+Math.round(angle)+'° · '+state.phase;});const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});if(id!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;video.srcObject=stream;await video.play();const tick=async()=>{if(id!==epoch)return;if(!busy&&video.readyState>=2){busy=true;try{await pose.send({image:video});}catch(e){if(id===epoch){stop();status.textContent='Pose processing failed: '+e.message;}return;}finally{busy=false;}}if(id===epoch)frame=requestAnimationFrame(tick);};tick();}catch(e){if(id===epoch){stop();status.textContent=e.message;}}};})();
+(()=>{const panel=document.createElement('section');panel.style.cssText='padding:16px;margin:12px 0;border:1px solid #555;border-radius:12px';panel.innerHTML='<h2>EXERCISE VISION · BETA</h2><p>Choose an exercise and stand sideways with the full relevant joints visible. Camera frames are processed locally; model files download from a CDN.</p><label>Exercise <select id="visionExercise"><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Curl</option></select></label> <button id="visionStart">Start camera</button> <button id="visionStop">Stop</button><video muted playsinline style="width:100%;max-width:480px;display:block"></video><p id="visionStatus" role="status">Camera off</p><p id="visionCount">Reps: 0</p><p>Angle-based estimates only; not a safety or form certification.</p>';document.getElementById('recoveryForm').after(panel);const q=s=>panel.querySelector(s),video=q('video'),status=q('#visionStatus'),count=q('#visionCount');let stream,pose,frame,epoch=0,state={phase:'unknown',reps:0},busy=false;const stop=()=>{epoch++;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;status.textContent='Camera off';q('#visionStart').disabled=false;};q('#visionStop').onclick=stop;window.addEventListener('pagehide',stop);q('#visionExercise').onchange=()=>{state={phase:'unknown',reps:0};count.textContent='Reps: 0';};q('#visionStart').onclick=async()=>{const id=++epoch;q('#visionStart').disabled=true;state={phase:'unknown',reps:0};count.textContent='Reps: 0';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera is unavailable in this view.');status.textContent='Loading pose model…';if(!window.Pose)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js';s.onload=resolve;s.onerror=()=>reject(Error('Pose model script unavailable'));document.head.append(s);});if(id!==epoch)return;pose??=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:0.6,minTrackingConfidence:0.6});pose.onResults(r=>{if(id!==epoch)return;const squat=q('#visionExercise').value==='squat',sets=squat?[[23,25,27],[24,26,28]]:[[11,13,15],[12,14,16]],p=r.poseLandmarks;const side=sets.map(s=>s.map(i=>p?.[i])).filter(s=>s.every(v=>v&&v.visibility>=0.65)).sort((a,b)=>b.reduce((n,v)=>n+v.visibility,0)-a.reduce((n,v)=>n+v.visibility,0))[0];const angle=side?jointAngle(...side.map(v=>({x:v.x*video.videoWidth,y:v.y*video.videoHeight}))):null;state=repStep(state,angle,squat?100:90,155);count.textContent='Reps: '+state.reps;status.textContent=angle===null?'Tracking lost — reposition camera.':'Joint angle: '+Math.round(angle)+'° · '+state.phase;});const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});if(id!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;video.srcObject=stream;await video.play();const tick=async()=>{if(id!==epoch)return;if(!busy&&video.readyState>=2){busy=true;try{await pose.send({image:video});}catch(e){if(id===epoch){stop();status.textContent='Pose processing failed: '+e.message;}return;}finally{busy=false;}}if(id===epoch)frame=requestAnimationFrame(tick);};tick();}catch(e){if(id===epoch){stop();status.textContent=(e.name==='NotAllowedError'||e.name==='NotFoundError')?'Camera is unavailable here. Allow camera access, or try a device with a camera.':e.message;}}};})();
 </script>
 <script id="body-engine">
 function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&&r[key]>0).sort((a,b)=>a.date.localeCompare(b.date));return valid.length<2?null:Math.round((valid.at(-1)[key]-valid[0][key])*100)/100;}
@@ -1508,6 +1529,9 @@ function bodyDelta(rows,key){const valid=rows.filter(r=>Number.isFinite(r[key])&
 <script src="genesis.js?v=2"></script>
 <script src="account.js?v=4"></script>
 <script src="train.js?v=1"></script>
+<script src="territory.js?v=1"></script>
+<script src="share.js?v=1"></script>
+<script src="daily.js?v=1"></script>
 <script src="dominion.js?v=1"></script>
 <script src="coach.js?v=2"></script>
 </body>

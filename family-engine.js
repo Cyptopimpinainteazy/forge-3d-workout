@@ -1,4 +1,4 @@
-/* Local FORGE squads: portable invitation + scorecards, no server-side identity claims. */
+/* Local X3 squads: portable invitation + scorecards, no server-side identity claims. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ForgeFamily=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

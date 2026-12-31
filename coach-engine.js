@@ -1,4 +1,4 @@
-/* FORGE COACH: private, deterministic planning and grounded conversational guidance. */
+/* X3 COACH: private, deterministic planning and grounded conversational guidance. */
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./calisthenics-engine.js'):root.CaliEngine,typeof module==='object'&&module.exports?require('./train-engine.js'):root.ForgeTrain);if(typeof module==='object'&&module.exports)module.exports=api;else root.ForgeCoach=api;})(typeof globalThis!=='undefined'?globalThis:this,(E,T)=>{
 'use strict';
 const goals={strength:'Strength',conditioning:'Conditioning',mobility:'Mobility and recovery',general:'General fitness'};

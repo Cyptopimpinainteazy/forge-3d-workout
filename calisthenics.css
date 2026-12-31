@@ -1,4 +1,4 @@
-/* FORGE Calisthenics Lab */
+/* X3 Calisthenics Lab */
 #caliRoot{display:grid;gap:16px;margin-bottom:20px}
 .cali-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .cali-tabs button{flex:1;min-width:115px;padding:12px 8px;font-weight:700}
@@ -77,3 +77,9 @@
 .cali-playlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
 .cali-playlist button{width:100%;text-align:left}
 .cali-playlist button[aria-pressed="true"]{border-color:#ff803a;color:#ffad72}
+
+.cali-day-workout summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.cali-day-title{font-size:1.05rem}
+.cali-day-steps{margin:10px 0 0;padding-left:20px;display:grid;gap:12px}
+.cali-day-step{display:grid;gap:6px}
+.cali-day-clip{width:100%;max-width:300px;border-radius:10px;background:#000;display:block}

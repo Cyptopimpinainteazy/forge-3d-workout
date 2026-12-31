@@ -23,6 +23,7 @@ const server=http.createServer((req,res)=>{
       const snapshot=()=>page.evaluate(()=>window.forgeAnatomy.snapshot());
       assert.equal((await snapshot()).renderer,'webgl','WebGL did not initialize');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      await page.evaluate(()=>document.querySelector('#viewer').scrollIntoView({block:'center'}));await page.waitForTimeout(200);
       const target=page.locator('#viewer canvas');const box=await target.boundingBox();
       const first=(await snapshot()).frames;await page.waitForTimeout(350);assert.equal((await snapshot()).frames,first,'idle drawing should stop');
       await page.mouse.click(box.x+box.width*.5,box.y+box.height*(name==='mobile'?.3:.42));

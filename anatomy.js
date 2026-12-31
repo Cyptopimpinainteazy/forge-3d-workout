@@ -1,4 +1,4 @@
-/* FORGE hybrid athlete. CC0 MakeHuman-derived geometry; see assets/PROVENANCE.md. Not a clinical anatomy atlas. */
+/* X3 hybrid athlete. CC0 MakeHuman-derived geometry; see assets/PROVENANCE.md. Not a clinical anatomy atlas. */
 (() => {
   'use strict';
   const PI=Math.PI, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

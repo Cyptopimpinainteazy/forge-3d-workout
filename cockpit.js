@@ -1,4 +1,4 @@
-/* FORGE 4.0 presentation, routing and movement studio. Existing storage contracts remain unchanged. */
+/* X3 4.0 presentation, routing and movement studio. Existing storage contracts remain unchanged. */
 (() => {
   'use strict';
   const q=id=>document.getElementById(id);
@@ -16,12 +16,13 @@
   for(const v of ['Front','Back'])q('view'+v).addEventListener('click',()=>{window.forgeAnatomy?.setView(v.toLowerCase());for(const w of ['Front','Back'])q('view'+w).setAttribute('aria-pressed',String(w===v));});
   q('zoomIn').onclick=()=>window.forgeAnatomy?.zoom(.12);
   q('zoomOut').onclick=()=>window.forgeAnatomy?.zoom(-.12);
-  const valid=new Set(['today','training','recovery','progress','arena','plan','gyms','log','calisthenics','genesis','timed','account','train','coach']);
+  const valid=new Set(['today','training','recovery','progress','arena','plan','gyms','log','calisthenics','genesis','timed','account','train','coach','territory','affiliate']);
   let current='today';
   function navigate(view,opts={}){
     if(!valid.has(view))view='today';
     if(current==='training'&&view!=='training'){q('visionStop')?.click();pauseDemo();}
     if(view==='today'||view==='recovery')move(q('anatomyCard'),view==='today'?'commandAnatomy':'recoveryAnatomy');
+    if(current==='territory'&&view!=='territory')window.forgeTerritoryLeave?.();
     current=view;
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+view));
     const primary=['plan','gyms','calisthenics','timed','train'].includes(view)?'training':view==='log'?'progress':['genesis','account','coach'].includes(view)?'today':view;
@@ -31,6 +32,7 @@
     if(view==='arena'){window.forgeFamilyRender?.();window.forgeDominionRender?.();}
     if(view==='genesis')window.forgeGenesisRender?.();
     if(view==='timed')window.forgeTimedRender?.();
+    if(view==='territory')window.forgeTerritoryShow?.();
     if(view==='train')window.forgeTrainRender?.();
     if(view==='coach')window.forgeCoachRender?.();
     if(view==='account')window.forgeAccountRender?.();

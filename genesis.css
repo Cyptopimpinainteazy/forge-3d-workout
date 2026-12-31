@@ -11,3 +11,9 @@
 .gen-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.gen-account-grid form{display:grid;gap:12px;margin-top:16px}.gen-account-grid .gen-field input{width:100%}
 @media(max-width:780px){.gen-layout,.gen-account-grid{grid-template-columns:minmax(0,1fr)}.gen-command{align-items:flex-start;flex-direction:column}.gen-command .gen-actions{width:100%}.gen-form{grid-template-columns:repeat(2,minmax(0,1fr))}.gen-steps li{font-size:.7rem}.gen-wizard,.gen-preview,.gen-aside{min-width:0}.gen-actions button{flex:1 1 auto}}
 @media(max-width:370px){.gen-form{grid-template-columns:1fr}.gen-routine-list>div{gap:6px;padding:8px}.gen-routine-list small{font-size:.72rem}}
+
+.gen-clip-wrap{flex:0 0 auto}
+.gen-clip{width:120px;max-width:30vw;border-radius:8px;display:block;background:#000}
+
+.gen-playlist{display:grid;gap:8px;margin-bottom:12px}
+.gen-seq-video{width:100%;max-width:420px;border-radius:12px;background:#000;display:block}

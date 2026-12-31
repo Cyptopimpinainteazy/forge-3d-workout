@@ -1,4 +1,4 @@
-/* FORGE TRAIN — local, deterministic workout sequencing, clock and progression decisions. */
+/* X3 TRAIN — local, deterministic workout sequencing, clock and progression decisions. */
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./calisthenics-engine.js'):root.CaliEngine);if(typeof module==='object'&&module.exports)module.exports=api;else root.ForgeTrain=api;})(typeof globalThis!=='undefined'?globalThis:this,E=>{
 'use strict';
 const prepSeconds=5,estimate=r=>r.items.reduce((n,s)=>n+s.sets*((E.byId(s.id).mode==='reps'?s.target*3:s.target)+s.rest+prepSeconds),0);

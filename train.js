@@ -1,4 +1,4 @@
-/* FORGE TRAIN: interval/superset builder; execution uses the shared guided player. */
+/* X3 TRAIN: interval/superset builder; execution uses the shared guided player. */
 (()=>{
 'use strict';
 const E=CaliEngine,T=ForgeTrain,host=document.getElementById('trainRoot'),h=esc;

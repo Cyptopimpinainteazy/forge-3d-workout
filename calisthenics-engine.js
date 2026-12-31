@@ -1,4 +1,4 @@
-/* Original FORGE calisthenics catalog and local generator. No third-party program data. */
+/* Original X3 calisthenics catalog and local generator. No third-party program data. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CaliEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
 const rows=[
